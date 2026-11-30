@@ -1,0 +1,8 @@
+ intercept                         -1.507001
+ AGE                               -0.002003
+ SEX                                0.212066
+ FULLTIME                          -0.233524
+ BLACK                             -0.089169
+ HISP                              -0.181411
+ ScalFac                            1.000000
+ VarCov( 1, 1) Level-2              0.033891

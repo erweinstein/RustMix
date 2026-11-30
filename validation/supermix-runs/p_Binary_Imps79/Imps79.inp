@@ -1,0 +1,17 @@
+Model=Nominal;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=10 RefCat=first;
+Link=logistic;
+Varnames=  Patient Imps79 Imps79D Imps79O TxDrug Week SqrtWeek 'Tx*SWeek' intercept;
+Title1=Example to illustrate probability plots;
+Title2=Bernoulli with log-log link function;
+DataFile=Imps79.dat;
+Level2ID= Patient;
+Dependent= Imps79O;
+Categories= 1 2 3 4;
+Crosstab= TxDrug;
+Dependent_Miss=-9;
+Global_Miss=-9;
+Predictors= intercept SqrtWeek TxDrug 'Tx*SWeek';
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;

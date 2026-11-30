@@ -1,0 +1,14 @@
+ SexMale                            0.311029
+ CC                                 0.204699
+ TV                                 0.095835
+ ScalFac                            1.000000
+ VarCov( 1, 1) Level-2              0.002066
+ Threshold1                        -1.903570
+ Threshold2                        -0.954440
+ Threshold3                        -0.363331
+ SexMale*Threshold2                -0.238951
+ CC*Threshold2                     -0.175759
+ TV*Threshold2                     -0.047701
+ SexMale*Threshold3                -0.325714
+ CC*Threshold3                     -0.191489
+ TV*Threshold3                     -0.112680

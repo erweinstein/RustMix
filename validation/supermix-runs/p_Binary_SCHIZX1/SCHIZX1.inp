@@ -1,0 +1,18 @@
+Model=Binary;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=NADAP NQuadPTS=20;
+Link=logistic;
+Distribution=ber;
+Varnames=  Patient Imps79 Imps79D Imps79O TxDrug Week SqrtWeek 'Tx*SWeek' intercept;
+Title1=Schiz BINARY outcome;
+Title2=random intercept model;
+DataFile=SCHIZX1.dat;
+Level2ID= Patient;
+Dependent= Imps79D;
+Categories= 0 1;
+Crosstab= SqrtWeek;
+Dependent_Miss=-9;
+Global_Miss=-9;
+Predictors= intercept TxDrug SqrtWeek 'Tx*SWeek';
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;

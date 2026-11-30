@@ -1,0 +1,268 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H04:01                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file SCHIZX1.inp
+    
+ Model=Binary;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=NADAP NQuadPTS=20;
+ Link=logistic;
+ Distribution=ber;
+ Varnames=  Patient Imps79 Imps79D Imps79O TxDrug Week SqrtWeek 'Tx*SWeek' intercept;
+ Title1=Schiz BINARY outcome;
+ Title2=random intercept model;
+ DataFile=SCHIZX1.dat;
+ Level2ID= Patient;
+ Dependent= Imps79D;
+ Categories= 0 1;
+ Crosstab= SqrtWeek;
+ Dependent_Miss=-9;
+ Global_Miss=-9;
+ Predictors= intercept TxDrug SqrtWeek 'Tx*SWeek';
+ L2Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o========================o
+ | Schiz BINARY outcome   |
+ | random intercept model |
+ o========================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Bernoulli
+    Link Function                            = Logistic
+    PROB(Success)= 1.0/[1.0+EXP(-ETA)]
+
+    Number of Level-2 Units                    437
+    Number of Level-1 Units                    1603
+    Number of Level-1 Units per Level-2 Unit = 
+      4     4     3     4     4     4     4     4     4     3     4     4      
+      4     2     3     4     3     4     3     4     4     4     3     3      
+      2     4     4     4     4     4     3     4     4     4     4     4      
+      4     4     4     4     2     3     4     3     4     4     4     3      
+      4     4     2     2     4     5     4     2     4     4     3     4      
+      4     3     2     3     4     4     4     4     4     4     2     4      
+      4     4     5     4     4     2     2     4     2     4     4     3      
+      3     4     4     4     4     4     4     4     4     3     3     4      
+      2     3     4     4     4     2     5     3     4     4     2     4      
+      4     4     2     4     4     4     4     4     4     4     4     4      
+      5     2     4     3     4     4     2     2     4     4     4     4      
+      4     2     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     2     4     4     2     4     4     4     3     4      
+      2     4     4     3     2     3     4     4     3     3     4     3      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     2     3     3     5     4     3     4     4     3     2      
+      4     4     4     4     4     3     3     4     4     4     4     4      
+      4     4     4     4     4     4     4     4     4     4     3     4      
+      4     4     4     4     4     2     3     4     4     4     2     4      
+      4     4     4     3     4     4     4     4     4     4     4     4      
+      3     4     4     3     4     4     2     4     4     4     4     2      
+      4     4     4     2     4     4     4     3     3     4     3     4      
+      2     4     4     4     3     3     4     4     4     4     3     3      
+      4     3     4     4     4     4     4     3     4     4     4     4      
+      4     3     3     4     2     4     4     4     4     4     4     4      
+      4     3     4     4     3     3     4     2     4     3     3     3      
+      4     4     4     4     4     4     4     3     2     3     4     4      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     4     4     4     4     4     4     4     4     2      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     2     4     4     4     4     3     4     4     4      
+      4     3     4     4     4     4     4     4     3     3     3     4      
+      4     4     4     4     2     3     4     2     4     2     2     4      
+      4     3     4     4     4     2     4     4     4     4     3     4      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     4     4     3     4     4     4     4     2     4      
+      4     4     4     4     4                                                
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    Imps79D1              0.0000      1.0000      0.2321      0.4223
+    Imps79D2              0.0000      1.0000      0.7679      0.4223
+    intercept             1.0000      1.0000      1.0000      0.0000
+    TxDrug                0.0000      1.0000      0.7642      0.4246
+    SqrtWeek              0.0000      2.4495      1.2204      0.8965
+    Tx*SWeek              0.0000      2.4495      0.9442      0.9454
+     
+
+ Two-way table of Response Variable by SqrtWeek
+ ----------------------------------------------
+      Y-Category    X-Category     Frequency
+      ----------    ----------     ---------
+               0          0.00             6
+               0          1.00            67
+               0          1.41             5
+               0          1.73           108
+               0          2.00             7
+               0          2.24             6
+               0          2.45           173
+               1          0.00           428
+               1          1.00           359
+               1          1.41             9
+               1          1.73           266
+               1          2.00             4
+               1          2.24             3
+               1          2.45           162
+
+                        Total:          1603
+
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square              1362.0638        1599         0.8518
+    Pearson Chi-square                       1464.9747        1599         0.9162
+    Log Likelihood                           -681.0319
+    Akaike Information Criterion             1370.0638
+    Schwarz Criterion                        1391.5824
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept                3.7025             0.4411     8.3936      0.0000
+    TxDrug                  -0.4053             0.4831    -0.8389      0.4015
+    SqrtWeek                -1.1125             0.2325    -4.7847      0.0000
+    Tx*SWeek                -0.4180             0.2557    -1.6349      0.1021
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept                3.7025            40.5488    17.0803     96.2635
+    TxDrug                  -0.4053             0.6668     0.2587      1.7188
+    SqrtWeek                -1.1125             0.3287     0.2084      0.5185
+    Tx*SWeek                -0.4180             0.6584     0.3989      1.0867
+    
+
+
+
+     o==============================================o
+     | Optimization Method: Non-Adaptive Quadrature |
+     o==============================================o
+    
+    Number of quadrature points =              20
+    Number of free parameters =                 5
+    Number of iterations used =                 6
+    
+    -2lnL (deviance statistic) =       1249.73465
+    Akaike Information Criterion       1259.73465
+    Schwarz Criterion                  1286.63281
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept                5.3851             0.6303     8.5432      0.0000
+    TxDrug                  -0.0247             0.6533    -0.0378      0.9698
+    SqrtWeek                -1.4996             0.2906    -5.1606      0.0000
+    Tx*SWeek                -1.0143             0.3338    -3.0385      0.0024
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept                5.3851           218.1380    63.4122    750.3954
+    TxDrug                  -0.0247             0.9756     0.2711      3.5107
+    SqrtWeek                -1.4996             0.2232     0.1263      0.3945
+    Tx*SWeek                -1.0143             0.3627     0.1885      0.6977
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               4.4781         0.9458      4.7345    0.0000
+
+
+   Level 2 covariance matrix
+
+
+                     intercept
+
+   intercept          4.478085
+
+
+   Level 2 correlation matrix
+
+
+                     intercept
+
+   intercept          1.000000
+
+
+
+ Calculation of the intracluster correlation
+ -------------------------------------------
+ residual variance = pi*pi / 3 (assumed)
+ cluster  variance =     4.4781
+
+ intracluster correlation =     4.4781 / (    4.4781 + (pi*pi/3)) = 0.576
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept                3.5427             0.4628     7.6549      0.0000
+    TxDrug                  -0.0546             0.5162    -0.1058      0.9157
+    SqrtWeek                -1.0503             0.2238    -4.6936      0.0000
+    Tx*SWeek                -0.5964             0.2502    -2.3838      0.0171
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept                3.5427            34.5604    13.9519     85.6102
+    TxDrug                  -0.0546             0.9468     0.3443      2.6040
+    SqrtWeek                -1.0503             0.3498     0.2256      0.5424
+    Tx*SWeek                -0.5964             0.5508     0.3373      0.8994
+
+
+
+     o================================o
+     | SuperMix used 0.69 seconds CPU |
+     o================================o

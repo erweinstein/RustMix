@@ -1,0 +1,241 @@
+    
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Continuous Outcomes           |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H00:13                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ Model specifications are as follows:
+
+
+ Model=Continuous;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No;
+ Link=identity;
+ Distribution=nor;
+ Varnames=  SCHOOL CLASS POSTTHKS PRETHKS CC TV CCxTV intercept;
+ Title1=2 level random intercept model - Class as Level 2 ID;
+ Title2=TVSFP data;
+ DataFile=TVSFP1.dat;
+ Level2ID= CLASS;
+ Dependent= POSTTHKS;
+ Predictors= intercept CC TV CCxTV;
+ L1Random= intercept;
+ L2Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+ AutoCor=None;
+
+ Numbers of observations 
+ ----------------------- 
+
+ Level 2 observations =      135
+ Level 1 observations =     1600
+
+ N2     :       1       2       3       4       5       6       7       8
+ N1     :      20       3      11       9       5      26      11      10
+
+ N2     :       9      10      11      12      13      14      15      16
+ N1     :      15      12      12      10      21      10      17      19
+
+ N2     :      17      18      19      20      21      22      23      24
+ N1     :       2       4      21      16      15      13       2      14
+
+ N2     :      25      26      27      28      29      30      31      32
+ N1     :      13       1      12      18      21      17      16      15
+
+ N2     :      33      34      35      36      37      38      39      40
+ N1     :      16      21      21      27      17       3       2      15
+
+ N2     :      41      42      43      44      45      46      47      48
+ N1     :       7      24      22      15      19       7      12       8
+
+ N2     :      49      50      51      52      53      54      55      56
+ N1     :       6      11       7       7       8       3       5       8
+
+ N2     :      57      58      59      60      61      62      63      64
+ N1     :       3       8       9       8       2      11       9      21
+
+ N2     :      65      66      67      68      69      70      71      72
+ N1     :      13      12      12      14       9       6      11      10
+
+ N2     :      73      74      75      76      77      78      79      80
+ N1     :      12      11       6       6      14      10      14       2
+
+ N2     :      81      82      83      84      85      86      87      88
+ N1     :       3       2       4       3       6      10      14      11
+
+ N2     :      89      90      91      92      93      94      95      96
+ N1     :       6      22       4       7      22      18      23      19
+
+ N2     :      97      98      99     100     101     102     103     104
+ N1     :      14       5      14      28      15      15      11      12
+
+ N2     :     105     106     107     108     109     110     111     112
+ N1     :      11      11      15      17      24      20      15       6
+
+ N2     :     113     114     115     116     117     118     119     120
+ N1     :       8      14       5      11       9      17      14      11
+
+ N2     :     121     122     123     124     125     126     127     128
+ N1     :      17      15       6       7      14      10      14      18
+
+ N2     :     129     130     131     132     133     134     135
+ N1     :       4       9       7      12      15      11      10
+      
+
+ Descriptive statistics for all variables
+ ----------------------------------------
+
+ Variable                   Minimum       Maximum         Mean      Stand. Dev.
+
+ Dependent
+ ---------
+ POSTTHKS                    0.0000        7.0000        2.6619        1.3829
+
+ Random-Effects
+ --------------
+ intercept        (2)        1.0000        1.0000        1.0000        0.0000
+ intercept        (1)        1.0000        1.0000        1.0000        0.0000
+
+ Fixed Regressor(s)
+ ------------------
+ intercept                   1.0000        1.0000        1.0000        0.0000
+ CC                          0.0000        1.0000        0.4769        0.4996
+ TV                          0.0000        1.0000        0.4994        0.5002
+ CCxTV                       0.0000        1.0000        0.2394        0.4268
+     
+
+
+
+ o======================================================o
+ | 2 level random intercept model - Class as Level 2 ID |
+ | TVSFP data                                           |
+ o======================================================o
+
+ Parameter starting values
+ ------------------------- 
+
+
+ Fixed regressor(s)
+ ------------------
+
+  Variable                 Estimate      Std.Err.      Z-value       p-value 
+  -------                  --------      --------      -------       -------
+  intercept                 2.36105       0.06646      35.52433       0.00000
+  CC                        0.60738       0.09649       6.29441       0.00000
+  TV                        0.17742       0.09427       1.88191       0.05985
+  CCxTV                    -0.32338       0.13652      -2.36880       0.01785
+
+ Log Likelihood                 =    -2913.5911
+ Number of free parameters      =             6
+
+
+
+ Variance/covariance components
+ ------------------------------ 
+
+
+  Level 2                               Estimate     Std.Err.      Z-value   p-value 
+  -------                               --------     --------      -------   -------
+  intercept       /intercept             0.19883      0.13583      1.46377   0.14326
+
+  Level 1                               Estimate     Std.Err.      Z-value   p-value 
+  -------                               --------     --------      -------   -------
+  intercept       /intercept             1.71429      0.03694     46.41307   0.00000
+      
+
+ ---------------------------------------
+ Convergence attained in    6 iterations
+ ---------------------------------------
+
+
+
+
+ o======================================================o
+ | 2 level random intercept model - Class as Level 2 ID |
+ | TVSFP data                                           |
+ o======================================================o
+
+ Maximum likelihood estimates
+ ----------------------------
+
+
+ Fixed regressor(s)
+ ------------------
+
+  Variable                 Estimate      Std.Err.      Z-value       p-value
+  -------                  --------      --------      -------       -------
+  intercept                 2.34116       0.09223      25.38315       0.00000
+  CC                        0.58910       0.13326       4.42067       0.00001
+  TV                        0.12018       0.13130       0.91535       0.36001
+  CCxTV                    -0.24713       0.18863      -1.31009       0.19017
+
+ Log Likelihood                 =    -2749.0840
+ -2 Log Likelihood (Deviance)   =     5498.1680
+ Akaike's Information Criterion =     5510.1680
+ Schwarz's Bayesian Criterion   =     5527.5997
+ Number of free parameters      =             6
+
+
+
+ Variance/covariance components
+ ------------------------------
+
+
+  Level 2                               Estimate     Std.Err.      Z-value   p-value
+  -------                               --------     --------      -------   -------
+  intercept       /intercept             0.13361      0.03518      3.79771   0.00015
+
+  Level 1                               Estimate     Std.Err.      Z-value   p-value
+  -------                               --------     --------      -------   -------
+  intercept       /intercept             1.72651      0.06353     27.17761   0.00000
+
+
+ Level 2 Covariance Matrix
+ -------------------------
+
+                     intercept
+
+   intercept           0.13361
+
+
+ Level 2 Correlation Matrix
+ --------------------------
+
+                     intercept
+
+   intercept            1.0000
+
+
+ Level 1 Covariance Matrix
+ -------------------------
+
+                     intercept
+
+   intercept           1.72651
+
+
+ Level 1 Correlation Matrix
+ --------------------------
+
+                     intercept
+
+   intercept            1.0000
+
+
+ Cpu Time (Seconds) :        3.551
+
+ o---------------------------------------------------o 
+ |  End of SuperMix Analysis for Continuous Outcomes | 
+ o---------------------------------------------------o 
+
+

@@ -1,0 +1,17 @@
+# never commit SuperMix's programs, installers or license key
+*.exe
+*Key*.txt
+*.dll
+# build products
+rustmix/src/rust/target/
+rustmix/src/rust/vendor/
+rustmix/src/rust/.cargo/
+rustmix/src/*.o
+rustmix/src/*.so
+rustmix/src/*.dll
+rustmix/src/Makevars
+rustmix/src/Makevars.win
+*.Rcheck/
+*.tar.gz
+.Rhistory
+.RData

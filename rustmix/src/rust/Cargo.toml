@@ -1,0 +1,18 @@
+[package]
+name = 'rustmix'
+publish = false
+version = '0.0.1'
+edition = '2021'
+rust-version = '1.84'
+
+[lib]
+crate-type = [ 'staticlib' ]
+name = 'rustmix'
+
+[dependencies]
+extendr-api = '0.8'
+rayon = '1.10'
+
+[profile.release]
+lto = true
+codegen-units = 1

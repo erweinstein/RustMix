@@ -1,0 +1,199 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Module for Categorical Outcomes               |
+         |                                                          |
+         |     Copyright  2005-2008                                 |
+         |     Scientific Software International, Inc.              |
+         |     7383 N. Lincoln Avenue,Suite 100                     |
+         |     Lincolnwood, IL 60712, U.S.A                         |
+         |     Phone:   (847)675-0720                               |
+         |     Fax:     (847)675-2140                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: techsupport@ssicentral.com                  |
+         |                                                          |
+         |   Date of analysis: May 11, 2010                         |
+         |   Time of analysis: 16H28:42                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file C:\SuperMixEn Examples\Manual\Count\aspart1.inp
+    
+ Model=Count;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=ADAP NQuadPTS=20;
+ Link=log;
+ Distribution=nbin;
+ Dispersion=0;
+ Varnames=  ID Headache Period1 Period2 Period3 Period4 DrugAsp NPeriods NTDays intercept;
+ Title1=2 level Poisson log random intercept model;
+ Title2=ASPART data;
+ DataFile=C:\SuperMixEn Examples\Manual\Count\aspart1.dat;
+ Level2ID= ID;
+ Dependent= Headache;
+ Predictors= intercept Period1 Period2 Period3 Period4 DrugAsp;
+ L2Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+  constrain_fix=  F
+  INDVEC, BETA= 
+     1     2     3     4     5     6
+  ncov2opt, ncov3opt =            1           1
+  constrain_ran2=  F
+  INDVEC FOR PHI2= 
+     7
+ ncov3sv,phi3     0
+ ncov2sv,phi2     0    0.500
+ nfixsv, beta     0    0.000   0.000   0.000   0.000   0.000   0.000
+
+
+
+ o============================================o
+ | 2 level Poisson log random intercept model |
+ | ASPART data                                |
+ o============================================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Negative Binomial
+    Link Function                            = Log
+    Number of Level-2 Units                    27
+    Number of Level-1 Units                    122
+    Number of Level-1 Units per Level-2 Unit = 
+      3     5     5     3     5     5     5     5     5     5     4     2      
+      5     5     5     5     5     5     5     5     5     5     5     5      
+      5     3     2                                                            
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    Headache              0.0000      7.0000      1.6803      1.8863
+    intercept             1.0000      1.0000      1.0000      0.0000
+    Period1               0.0000      1.0000      0.2213      0.4168
+    Period2               0.0000      1.0000      0.2049      0.4053
+    Period3               0.0000      1.0000      0.1803      0.3860
+    Period4               0.0000      1.0000      0.1721      0.3791
+    DrugAsp               0.0000      1.0000      0.3852      0.4887
+     
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square                    NaN         116            NaN
+    Pearson Chi-square                        253.2474         116         2.1832
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept                0.5059             0.1485     3.4078      0.0007
+    Period1                  0.0278             0.2280     0.1221      0.9028
+    Period2                  0.0049             0.2254     0.0218      0.9826
+    Period3                 -0.0514             0.2310    -0.2226      0.8238
+    Period4                 -0.0439             0.2423    -0.1813      0.8561
+    DrugAsp                  0.0590             0.1599     0.3690      0.7121
+
+
+      Event Rate Ratio and 95% Event Rate Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Event Rate      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept                0.5059             1.6585     1.2398      2.2187
+    Period1                  0.0278             1.0282     0.6577      1.6075
+    Period2                  0.0049             1.0049     0.6461      1.5631
+    Period3                 -0.0514             0.9499     0.6040      1.4939
+    Period4                 -0.0439             0.9570     0.5952      1.5388
+    DrugAsp                  0.0590             1.0608     0.7754      1.4511
+  INDVEC, BETA= 
+     1     2     3     4     5     6
+  INDVEC, PHI2= 
+     7
+    
+
+
+
+     o==========================================o
+     | Optimization Method: Adaptive Quadrature |
+     o==========================================o
+    
+    Number of quadrature points =              20
+    Number of free parameters =                 7
+    Number of iterations used =                 1
+    
+    -2lnL (deviance statistic) =              NaN
+    Akaike Information Criterion              NaN
+    Schwarz Criterion                         NaN
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept                0.3151                NaN
+    Period1                  0.0808                NaN
+    Period2                  0.0334                NaN
+    Period3                 -0.2288                NaN
+    Period4                 -0.1613                NaN
+    DrugAsp                  0.2151                NaN
+
+
+      Event Rate Ratio and 95% Event Rate Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Event Rate      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept                0.3151             1.3704
+    Period1                  0.0808             1.0841
+    Period2                  0.0334             1.0340
+    Period3                 -0.2288             0.7954
+    Period4                 -0.1613             0.8510
+    DrugAsp                  0.2151             1.2400
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               0.3959            NaN
+
+
+   Level 2 covariance matrix
+
+
+                     intercept
+
+   intercept          0.395909
+
+
+   Level 2 correlation matrix
+
+
+                     intercept
+
+   intercept          1.000000
+
+
+
+     o================================o
+     | SuperMix used 0.33 seconds CPU |
+     o================================o

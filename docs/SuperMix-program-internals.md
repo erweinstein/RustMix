@@ -1,0 +1,174 @@
+# SuperMix internals: what the program does, and how we check it
+
+Working notes for RustMix, an open-source re-implementation of SuperMix (Hedeker, Gibbons, du Toit & Patterson; Scientific Software International). Each claim below was checked by running SuperMix's own computing engines on the example files, or by recomputing a printed number independently. Where we haven't pinned something down yet, the note says so.
+
+Last updated: November 30, 2026.
+
+## 1. Sources
+
+| Item | What it is |
+|---|---|
+| `SuperMix21StudentSetup.exe` | SuperMix 2.1 student edition installer (2011) |
+| `SuperMix.zip` | `SuperMix.exe` (GUI, 32-bit, built Oct 2017), `SuperMixSetup.exe` (2011), and the computing engines `mixrega.exe` and `mixregb.exe` (64-bit Intel Fortran console programs, built Mar 2017). It also has a license key file; that file is never copied anywhere. |
+| SuperMix Manual (`SuperMix_Manual.pdf`, about 730 pages) | Chapter 2: the windows. Chapters 3–8: examples by outcome type. Chapter 9: the syntax. Chapter 10: the theory. |
+| SuperMix Primer (`Supermix_Primer.pdf`) | Shorter examples. |
+| Hedeker's lecture notes | Eight lectures with SuperMix examples (binary, ordinal/nominal, count, survival, continuous), plus Lectures 7 and 10 with Stata code. |
+| Example sets | `SuperMix_all_examples_m.zip` (the Manual's examples) and `SuperMix_all_examples-3.zip` (the Primer's). Both are in `examples/` in the RustMix repository, with notes on where they came from. |
+
+The installers, the engines and the key stay out of the repositories. The two example sets and the outputs SuperMix's engines produce from them are included.
+
+## 2. Components and batch runs
+
+- **`SuperMix.exe`** is the GUI: the spreadsheet, the model-setup window, graphs and output viewing. Running a model does three things: the GUI writes the data as a tab-separated `.dat` file, writes the model as a syntax file (`.inp`), and runs an engine on it.
+- **`mixrega.exe`** ("SuperMix Module for Categorical Outcomes") fits binary/binomial, ordinal, nominal and count models.
+- **`mixregb.exe`** fits continuous (normal) outcomes. Its keyword table includes IGLS, MAP, OLS and ML methods and autocorrelated errors.
+- The GUI also names `MIXREGAS.EXE` and `MIXREGBS.EXE`, which are the student-edition builds.
+- **Batch use:** `mixrega input.inp output.out` (the usage string is `Usage: %s input_file output_file`).
+  - The engine writes to the input file and to temporary `*.tmp` and `*TMP.RAWFILE` files beside it. A read-only input file stops it with `forrtl: severe (47): write to READONLY file`.
+  - It also writes `name.est`, `name.ba2`, `name_res2.bay2` (with `Bayes=Cov_Means`) and `name_params.acm`.
+- **Our runner:** `validation/sm-batch.sh ENGINE DIR INPUT OUTPUT` runs an engine under Wine in the `hlm-desktop` Docker image, with no network.
+- **Reproducibility check:** the 2017 engines reproduce the 2010 example outputs to the last printed digit, apart from rounding in the fourth decimal for a few models fitted by quadrature.
+
+## 3. Files
+
+### 3.1 `.ss3` spreadsheet (binary)
+
+- **Header:** 20 bytes: a 4-byte tag, a u16, a u16 (25), a u32 (14), a u32 (number of columns) and a u32 (number of rows).
+- **Records:** a stream of `u16 type, u16 length` records (the length counts the 4-byte record header), little-endian:
+
+| type | content |
+|---|---|
+| 0x37 | number: u16 0, u32 column (from 1), u32 row (from 1), f64 |
+| 0x38 | text: u16 0, u32 column, u32 row, NUL-terminated text. Row 0 holds the column names as `(A)_Name`. |
+| 0x5b, 0x60 | column display settings (width and number format). Column 0 is the whole sheet. |
+
+- Empty cells have no record. `read_ss3()` reads all 29 example spreadsheets, and a file written by `write_ss3()` reads back identically (checked on the survival example). Whether the GUI accepts our written files, given its header checksum bytes, hasn't been tested yet.
+
+### 3.2 `.dat` (written by the GUI for the engines)
+
+- Tab-separated, CR-LF line ends, one line per spreadsheet row, columns in spreadsheet order, plus a trailing column of ones named `intercept`.
+- Numbers are written in their shortest form (1.4142, 3476.6668064).
+- `write_dat()` reproduces the GUI's `.dat` files byte for byte (all 13 example pairs).
+
+### 3.3 `.mum` model setup (INI)
+
+- **Sections:** `[Main]`, `[Configuration]`, `[Variables]`, `[StartingValues]`, `[MissingValues]`, `[Patterns]`, `[Advanced]` and `[Transforms]`.
+- **Columns** are referred to by number (from 1) in the spreadsheet named in `[Main] DataFile`.
+- **Choices:**
+  - `OptMeth`: 0 MAP, 1 ADAP, 2 NADAP.
+  - `FuncModel` (link): 0 probit, 1 logistic, 2 complementary log-log, 3 log-log.
+  - `DistModelCount`: 0 Poisson, 1 negative binomial.
+  - `DistModelBinary`: 0 Bernoulli, 1 binomial.
+  - `WriteBayes`: 1 means `Bayes=Cov_Means`.
+  - Pattern types: 0 correlated, 1 independent, 2 unidimensional, 3 user-defined.
+  - `RefCat`: 0 first, 1 last.
+  - `ModelTerms`: 0 subtract, 1 add.
+  - `TimeOffset`/`OffsetCol` give the count model's offset.
+  - `ExpVarInter` plus `ExpVarExts` give the ordinal threshold interactions.
+  - `Starting=1` makes the starting values be used. Otherwise they're kept in the file but not written to the syntax.
+- **Categories** are taken from the data (sorted distinct values other than the missing codes), not from `DepVarCats`.
+- `read_mum()` + `write_inp()` reproduce the GUI's syntax file for all 13 example pairs, apart from the folder in `DataFile`.
+- **The `[Transforms]` tables** start with four header numbers, followed by cells (a blank cell is 0). Only one example uses them, so this is only partly decoded.
+
+### 3.4 `.inp` syntax
+
+- Chapter 9 of the Manual documents the commands. Commands end with `;`, `Model` and `Options` come first, and names with special characters are quoted (`'Tx*SWeek'`).
+- The GUI writes them in a fixed order:
+  1. Model, Options, Link, Distribution, Dispersion or Scale, ThRandom2
+  2. Varnames, Title1, Title2, DataFile
+  3. Level2ID, Level3ID, Dependent, Categories, Crosstab, MeansTable, Dependent_Miss, Global_Miss
+  4. Predictors, L1–L3Random
+  5. FixPatType, FixPat, Cov2PatType, Cov3PatType
+  6. Offset, AutoCor, and the transforms
+- The spelling of keywords and values is inconsistent: `Distribution=nbin;` but `Distribution=Poi;`, `Method=ADAP`, `RefCat=first`.
+
+### 3.5 Results files
+
+- **`.est`:** one line per parameter (name, value to 6 decimals). The fixed part comes first, then `ScalFac`, then `VarCov( r, s) Level-2`.
+- **`.ba2`:** one line per unit and random effect: ID, effect number, EB mean, posterior variance, effect name.
+- **`_res2.bay2`:** level-3 ID, level-2 ID, then the EB means and posterior (co)variances.
+- **`_params.acm`:** the lower triangle of the parameters' covariance matrix, then their standard deviations.
+
+## 4. The categorical engine (mixrega)
+
+### 4.1 Models
+
+Linear predictor: η = x′β + z′v (+ log offset), with v ~ N(0, Φ) at level 2 (and level 3).
+
+| Outcome | Model |
+|---|---|
+| binary / binomial | P(y = 1) = F(η); links logistic, probit, complementary log-log, log-log |
+| ordinal | P(y ≤ c) = F(γ_c − η) (`ModelTerms=subtract`, the default) or F(γ_c + η) (add). Threshold interactions apply to thresholds 2…C−1. With a censor variable there are C thresholds, and a censored record contributes 1 − F(γ_c − η). |
+| nominal | baseline-category logits, the first or last category as reference. Each non-reference category has its own coefficients and random effects, so q random effects become q(C−1), with one covariance matrix over all of them. |
+| Poisson | log link. **The offset variable enters as log(offset)** (an exposure). Checked: the ASPART model with offset NTDays matches only with the log. |
+| negative binomial | Var = μ + αμ², with α **fixed** at the `Dispersion` value (not estimated). Checked against runs with α = 1 and α = 0.5. |
+
+### 4.2 Estimation
+
+1. **The model without random effects** is fitted first and printed (with likelihood-ratio and Pearson chi-squares).
+2. **Starting values** come from the MAP procedure (Manual 10.4): posterior modes of v, β given the modes, and Φ from the modes and their curvature, repeated.
+3. **Marginal ML by Gauss-Hermite quadrature.**
+   - The parameters are β (with thresholds first for ordinal models) and the non-duplicated elements of Φ, row-wise. **Φ itself** is the parameter, not a Cholesky factor.
+   - Steps are Newton-Raphson with the exact Hessian (Manual 10.106–10.107, i.e., Louis' identity: posterior means of the second derivatives plus the posterior covariance of the scores), with step-halving. The iteration log shows F_old, F_new, the gradient norm and the number of step-halvings.
+   - Convergence: the largest absolute change in the parameters falls below `Converge`.
+4. **Adaptive quadrature** (`ADAP`, the default) centres each unit's nodes at the posterior mean of v and scales them by √2 times the Cholesky factor of the posterior covariance, both from the previous iteration (Manual 10.3.7). `NQuadPTS` is the number of points per dimension.
+5. **Standard errors** are the square roots of the diagonal of the inverse of minus the Hessian at the estimates, in the Φ parameterization. They match SuperMix to all printed digits, e.g., NIMH ordinal: 0.3318, 0.2900, 0.2750, 0.3137, 0.1308, 0.1527 and 0.4651 for the variance.
+6. **Design weights** are rescaled to sum to the number of units at their level. Checked: the NESARC weighted Poisson and probit models match only with level-1 weights scaled to sum to N.
+7. **Statistics:**
+   - −2lnL.
+   - AIC = −2lnL + 2k.
+   - Schwarz criterion = −2lnL + k ln N, where **N is the number of level-1 records**. Checked: 3454.41665 − 3402.75922 = 7 ln 1603.
+   - z = estimate / SE, with two-sided p-values, including for the variances.
+   - Odds ratios (and event-rate ratios for counts): exp(b), with interval exp(b ± 1.96 SE).
+   - ICC for logistic models: σ²/(σ² + π²/3).
+8. **Population-average estimates.**
+   - For a Poisson random-intercept model: β₀ + σ²/2 (−1.7127 + 0.4775/2 = −1.4740), with the other coefficients unchanged and the SE by the delta method.
+   - For binary and ordinal models, SuperMix uses the marginalization of Hedeker, du Toit, Demirtas & Gibbons (Biometrics, 2018): marginal probabilities from integrating over the random effects, then least squares of their logits on X. Recomputing it this way gives 3.5461, −0.0575, −1.0536 and −0.5955 against SuperMix's 3.5427, −0.0546, −1.0503 and −0.5964 (NIMH binary). **Still open**: weighted least squares, unique rows and other numbers of points don't close the gap.
+
+### 4.3 Checks against SuperMix (two-level models)
+
+All 2-level categorical examples are fitted with rustmix's Rust engine and compared with −2lnL from SuperMix 2.1's engine.
+
+- **Same to the printed digits:**
+  - NIMH ordinal (logistic; probit with one and two random effects)
+  - TVSFP ordinal
+  - NESARC Poisson (unweighted and weighted)
+  - NESARC weighted probit
+  - ASPART Poisson with offset
+  - ASPART negative binomial (α = 1)
+  - NIMH binary
+  - San Diego housing (nominal)
+- **Within 0.0006 to 0.0033:**
+  - smoking-onset survival models (binary and ordinal)
+  - NIMH ordinal with interactions
+  - IMPS79 nominal
+
+  In all but one of these, our likelihood is the higher one, so SuperMix stops slightly short of the maximum under its convergence rule.
+- **Not matched: non-adaptive quadrature (`NADAP`)**, on ASPART with 20 points.
+  - SuperMix gives 406.349, which is close to the exact 406.356. Plain 20-point Gauss-Hermite over N(0, Φ) gives 406.268 at the same estimates.
+  - So SuperMix's non-adaptive rule isn't plain Gauss-Hermite against the prior. **Still open.**
+
+## 5. The continuous engine (mixregb)
+
+- Fisher scoring for normal linear mixed models (Browne & du Toit, 1992), with step-halving and Jennrich–Sampson bounds (Manual 10.1).
+- It handles 2- and 3-level models with level-1 random effects (heterogeneous level-1 variances by pattern) and patterned covariance matrices.
+- Models with autocorrelated errors (2-level only) use the older MIXREG code: EM iterations, then Fisher scoring. Their output is laid out differently (Manual 3.2.6).
+- Variance p-values are one-tailed here (Manual 3.2.6.2), but two-tailed in the categorical engine.
+- **Not re-implemented yet.** SuperMix's −2lnL for every continuous example is in `validation/supermix-runs`.
+
+## 6. Problems found in SuperMix 2.1
+
+1. **Negative binomial with `Dispersion=0`** (the ASPART example as shipped) gives NaN for every estimate and statistic. The limit is the Poisson model, which is what rustmix fits.
+2. **A title containing a semicolon ends the command.** The GUI writes titles as typed, and the engine then stops with `SYNTAX ERROR: Misspelt keyword`. This happens in 5 of the Manual's example setups: REISBY_AR1, TVSFP3, TVSFP4, TVSFP7 and REISBY_AR2. rustmix writes the semicolon as a comma.
+3. **The Manual's `Binary/TVBC`, `TVBCS` and `TVBS` setups don't match their spreadsheet.** They refer to 9 columns, but `Binary/tvsfpors.ss3` has 8. (The 9-column file is the one in `Ordinal/`.) The fourth predictor becomes `'NA'`, and the engine stops with a warning.
+4. **Diagnostic lines are left in the output.** The categorical engine writes lines such as `constrain_fix= F`, `INDVEC, BETA=`, `Pop_Ave_Ordinal NZP, NNP`, `BETA_PopAve:` and `Iter, PHI2:` into the `.out` file.
+5. **Default output labels are inconsistent:** "Threshold1…" for the thresholds, but a variance is printed as "intercept/intercept".
+
+## 7. Open questions
+
+- The non-adaptive quadrature rule (4.3).
+- The exact population-average computation for binary, ordinal and nominal models (4.2).
+- The 3-level categorical models (nested adaptive quadrature: how SuperMix centres the level-2 nodes within each level-3 node).
+- The continuous engine: Fisher scoring details, the EM start, the AR models' output, and gamma and inverse-Gaussian outcomes (which engine; scale estimation, Manual Table 10.2).
+- The `[Transforms]` tables in `.mum` files.
+- The scale options (`Scale=deviance/pearson`) for binomial and Poisson models.

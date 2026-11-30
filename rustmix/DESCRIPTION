@@ -1,0 +1,20 @@
+Package: rustmix
+Type: Package
+Title: Mixed-Effects Models for Continuous, Binary, Ordinal, Nominal and Count Outcomes in the Style of 'SuperMix'
+Version: 0.0.1
+Authors@R: person("Eliot", "Weinstein", role = c("aut", "cre"), email = "eliotw@uchicago.edu")
+Description: Fits two- and three-level mixed-effects models the way the 'SuperMix'
+    program (Hedeker, Gibbons, du Toit and Patterson) does: linear models by Fisher scoring,
+    and generalized linear mixed models for binary, binomial, ordinal, nominal and count
+    outcomes by marginal maximum likelihood with adaptive or non-adaptive Gauss-Hermite
+    quadrature and Newton-Raphson steps, with subject-specific and population-average
+    estimates, empirical Bayes estimates of the random effects, linear transformations and
+    'SuperMix'-style output. Reads and writes 'SuperMix' syntax (.inp), model-setup (.mum),
+    spreadsheet (.ss3) and data (.dat) files, and its results files (.est, .ba2, .bay2).
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: stats, utils
+Suggests: testthat (>= 3.0.0)
+SystemRequirements: Cargo (Rust's package manager), rustc >= 1.84.0
+Config/testthat/edition: 3

@@ -1,0 +1,16 @@
+Model=Continuous;
+Options Output=standard Converge=0.001 Maxiter=100 Bayes=No;
+Link=identity;
+Distribution=nor;
+Varnames=  Patient HDRS Week ENDOG WxENDOG intercept;
+Title1=Longitudinal analysis of 66 depressed inpatients + ENDOG;
+Title2=Data from Reisby et. al (1977);
+DataFile=C:\SuperMixEn Examples\Primer\Continuous\depress2.dat;
+Level2ID= Patient;
+Dependent= HDRS;
+Predictors= intercept Week ENDOG;
+L1Random= intercept;
+L2Random= intercept Week;
+FixPatType=Free;
+Cov2PatType=Correlated;
+AutoCor=None;

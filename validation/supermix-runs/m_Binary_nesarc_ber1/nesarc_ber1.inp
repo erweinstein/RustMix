@@ -1,0 +1,17 @@
+Model=Binary;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=10;
+Link=probit;
+Distribution=ber;
+Varnames=  PSU FINWT AGE SEX FULLTIME YR2_DEP WHITEOTH BLACK HISP YOUNG MIDDLE OLD intercept;
+Title1=level 2 Bernoulli - probit model with weight variable;
+Title2=NESARC data;
+DataFile=nesarc_ber1.dat;
+Level2ID= PSU;
+Dependent= YR2_DEP;
+Categories= 0 1;
+Crosstab= AGE;
+Predictors= intercept AGE SEX FULLTIME;
+L2Random= intercept;
+Weight1= FINWT;
+FixPatType=Free;
+Cov2PatType=Correlated;

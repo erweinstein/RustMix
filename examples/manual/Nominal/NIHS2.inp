@@ -1,0 +1,18 @@
+Model=Nominal;
+Options Converge=0.0001 Maxiter=250 Bayes=Cov_Means Method=ADAP NQuadPTS=8 RefCat=last;
+Link=logistic;
+Varnames=  CSTRATM CPSUM PATWT PASTVIS NUMMED GENDER USETOBAC PRIMCARE INJURY BLODPRES URINE XRAY EXERCISE RACER AGER
+    NUMMED_R AGE1 AGE2 AGE3 AGE4 AGE5 intcept;
+Title1=National Health Interview Survey Data;
+Title2=Level-3  and Level-2 Random Intercepts;
+DataFile=C:\SuperMixEn Examples\Manual\Nominal\NIHS1.dat;
+Level2ID= CPSUM;
+Level3ID= CSTRATM;
+Dependent= PASTVIS;
+Categories= 1 2 3 4;
+Predictors= intcept NUMMED PRIMCARE BLODPRES EXERCISE AGE1 AGE2 AGE3 AGE4 AGE5;
+L2Random= intcept;
+L3Random= intcept;
+FixPatType=Free;
+Cov2PatType=Independent;
+Cov3PatType=Independent;

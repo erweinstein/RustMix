@@ -1,0 +1,9 @@
+ PreTHKS                            0.403286
+ CC                                 0.923803
+ TV                                 0.274993
+ CC*TV                             -0.465935
+ ScalFac                            1.000000
+ VarCov( 1, 1) Level-2              0.073525
+ Threshold1                        -0.088452
+ Threshold2                         1.153358
+ Threshold3                         2.331941

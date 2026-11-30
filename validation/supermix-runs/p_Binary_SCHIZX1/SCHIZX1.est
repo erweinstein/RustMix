@@ -1,0 +1,6 @@
+ intercept                          5.385128
+ TxDrug                            -0.024705
+ SqrtWeek                          -1.499568
+ Tx*SWeek                          -1.014303
+ ScalFac                            1.000000
+ VarCov( 1, 1) Level-2              4.478085

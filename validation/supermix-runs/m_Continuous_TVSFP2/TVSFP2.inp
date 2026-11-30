@@ -1,0 +1,16 @@
+Model=Continuous;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No;
+Link=identity;
+Distribution=nor;
+Varnames=  SCHOOL CLASS POSTTHKS PRETHKS CC TV CCxTV intercept;
+Title1=2 level random intercept model - School as Level 2 ID;
+Title2=TVSFP data;
+DataFile=TVSFP2.dat;
+Level2ID= SCHOOL;
+Dependent= POSTTHKS;
+Predictors= intercept CC TV CCxTV;
+L1Random= intercept;
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;
+AutoCor=None;

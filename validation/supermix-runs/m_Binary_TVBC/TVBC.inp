@@ -1,0 +1,15 @@
+Model=Binary;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=25;
+Link=logistic;
+Distribution=ber;
+Varnames=  School Class THKSord THKSbin PreTHKS CC TV 'CC*TV' intercept;
+Title1=Logistic 2 level random intercept model;
+Title2=TVSFP data;
+DataFile=TVBC.dat;
+Level2ID= Class;
+Dependent= THKSbin;
+Categories= 0 1;
+Predictors= intercept CC TV 'CC*TV' 'NA';
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;

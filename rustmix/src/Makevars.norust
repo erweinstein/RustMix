@@ -1,0 +1,2 @@
+# Built without Rust: only the registration stub; the pure-R code is used throughout.
+PKG_CPPFLAGS = -DRUSTMIX_NO_RUST

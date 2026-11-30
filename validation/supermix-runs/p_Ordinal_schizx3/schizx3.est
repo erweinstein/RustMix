@@ -1,0 +1,10 @@
+ TxDrug                             0.032455
+ SqrtWeek                          -0.506058
+ Tx*SWeek                          -0.942877
+ ScalFac                            1.000000
+ VarCov( 1, 1) Level-2              2.174237
+ VarCov( 2, 1) Level-2             -0.453767
+ VarCov( 2, 2) Level-2              0.620489
+ Threshold1                        -4.102060
+ Threshold2                        -1.922561
+ Threshold3                        -0.457900
