@@ -1,0 +1,173 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 22H42:02                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file r.inp
+    
+ Model=Continuous;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No;
+ Link=identity;
+ Distribution=nor;
+ Varnames=  PATIENT HDRS WEEK WEEKC WEEKSQ ENDOG WxENDOG intercept;
+ Title1=REISBY autocorrelated errors AR1;
+ Title2=validation run;
+ DataFile=REISBY_AR2.dat;
+ Level2ID= PATIENT;
+ Dependent= HDRS;
+ Predictors= intercept WEEK ENDOG WxENDOG;
+ L1Random= intercept;
+ L2Random= intercept WEEK;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+ AutoCor=All;
+ ErrorForm=AR1;
+ AutoStart= 0.1;
+ TimeVar= WEEK;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+ Autocorrelated error structure: AR(1)
+
+ REISBY autocorrelated errors AR1
+ validation run
+
+
+ Numbers of observations
+ -----------------------
+
+ Level 2 observations =     66
+ Level 1 observations =    375
+
+
+ The number of level 1 observations per level 2 unit  are:
+
+    6   6   6   6   5   5   6   5   5   5   6   5   6   6   6   6   6   6   6
+    6   6   5   6   6   6   5   4   6   6   5   6   6   6   5   5   5   6   5
+    6   6   6   5   6   6   6   6   5   6   6   6   5   5   6   6   5   6   6
+    6   6   6   6   5   6   6   6   6
+
+
+ Descriptive statistics for all variables
+ ----------------------------------------
+
+ Variable          Minimum          Maximum             Mean      Stand. Dev.
+
+ dependent variable
+ ------------------
+ HDRS              0.00000         39.00000         17.63733          7.19006
+
+ random-effect variable(s)
+ -------------------------
+ intercep          1.00000          1.00000          1.00000          0.00000
+ WEEK              0.00000          5.00000          2.48000          1.68320
+
+ fixed regressor(s)
+ ------------------
+ ENDOG             0.00000          1.00000          0.54667          0.49848
+ WxENDOG           0.00000          5.00000          1.35200          1.74553
+
+
+ Starting values
+ ---------------
+
+ mean         22.5181   -2.3784
+ covariates    1.9741   -0.0454
+ var. terms   34.7212    0.0000   17.3606
+ residual     34.7212
+ auto terms    0.2000
+
+
+
+ ---------------------------------------------------------------
+ * Final Results - Maximum Marginal Likelihood (MML) Estimates *
+ ---------------------------------------------------------------
+
+ EM     Iterations =  10
+ Fisher Iterations =  12
+ Total  Iterations =  22
+
+ Log Likelihood                 =    -1103.419
+ Akaike's Information Criterion =    -1108.419
+ Schwarz's Bayesian Criterion   =    -1118.236
+ -2 Log Likelihood              =     2206.838
+
+
+ Variable         Estimate     Stand. Error                Z          p-value
+ --------     ------------     ------------     ------------     ------------
+ intercep         22.46235          0.78692         28.54462          0.00000
+ WEEK             -2.32843          0.30288         -7.68770          0.00000
+ ENDOG             1.87040          1.06009          1.76438          0.07767
+ WxENDOG          -0.01632          0.40807         -0.04000          0.96810
+
+ Random-effect variance & covariance term(s)
+ intercep          3.90106          5.30698          0.73508          0.23114
+ covariance        0.33979          1.26397          0.26883          0.78806
+ WEEK              1.27556          0.57996          2.19940          0.01392
+
+ Residual variance
+                  15.48884          1.92501          8.04610          0.00000
+
+ Autocorrelation term(s)
+                   0.37148          0.12212          3.04185          0.00235
+
+
+ note: p-values are 2-tailed except for variances which are 1-tailed
+-
+
+
+
+  Random-effect covariances expressed as correlations
+
+                       1        2
+                    intercep WEEK
+
+     1   intercep     1.0000
+     2   WEEK         0.1523   1.0000
+
+-
+
+
+
+  Correlation of the MML estimates of the fixed terms
+
+                       1        2        3        4
+                    intercep WEEK     ENDOG    WxENDOG
+
+     1   intercep     1.0000
+     2   WEEK        -0.4468   1.0000
+     3   ENDOG       -0.7423   0.3316   1.0000
+     4   WxENDOG      0.3316  -0.7422  -0.4537   1.0000
+
+-
+
+
+
+  Correlation of the MML estimates of variance-related terms
+
+                       1        2        3        4        5
+                    VarCov1  VarCov2  VarCov3  Residual AutoCor1
+
+     1   VarCov1      1.0000
+     2   VarCov2     -0.7883   1.0000
+     3   VarCov3      0.5639  -0.7408   1.0000
+     4   Residual    -0.6999   0.5997  -0.5301   1.0000
+     5   AutoCor1    -0.7636   0.6101  -0.5391   0.6854   1.0000
+
+
+
+
+     o================================o
+     | SuperMix used 0.17 seconds CPU |
+     o================================o

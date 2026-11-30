@@ -1,0 +1,107 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 22H43:42                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file r.inp
+    
+ Model=Continuous;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No;
+ Link=identity;
+ Distribution=nor;
+ Varnames=  PATIENT HDRS WEEK WEEKC WEEKSQ ENDOG WxENDOG intercept;
+ Title1=REISBY autocorrelated errors AR1;
+ Title2=validation run;
+ DataFile=REISBY_AR2.dat;
+ Level2ID= PATIENT;
+ Dependent= HDRS;
+ Predictors= intercept WEEK ENDOG WxENDOG;
+ L1Random= intercept;
+ L2Random= intercept WEEK;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+ AutoCor=All;
+ ErrorForm=ARMA11;
+ AutoStart= 0.2 0.1;
+ TimeVar= WEEK;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+ Autocorrelated error structure: ARMA(1,1)
+
+ REISBY autocorrelated errors AR1
+ validation run
+
+
+ Numbers of observations
+ -----------------------
+
+ Level 2 observations =     66
+ Level 1 observations =    375
+
+
+ The number of level 1 observations per level 2 unit  are:
+
+    6   6   6   6   5   5   6   5   5   5   6   5   6   6   6   6   6   6   6
+    6   6   5   6   6   6   5   4   6   6   5   6   6   6   5   5   5   6   5
+    6   6   6   5   6   6   6   6   5   6   6   6   5   5   6   6   5   6   6
+    6   6   6   6   5   6   6   6   6
+
+
+ Descriptive statistics for all variables
+ ----------------------------------------
+
+ Variable          Minimum          Maximum             Mean      Stand. Dev.
+
+ dependent variable
+ ------------------
+ HDRS              0.00000         39.00000         17.63733          7.19006
+
+ random-effect variable(s)
+ -------------------------
+ intercep          1.00000          1.00000          1.00000          0.00000
+ WEEK              0.00000          5.00000          2.48000          1.68320
+
+ fixed regressor(s)
+ ------------------
+ ENDOG             0.00000          1.00000          0.54667          0.49848
+ WxENDOG           0.00000          5.00000          1.35200          1.74553
+
+
+ Starting values
+ ---------------
+
+ mean         22.5181   -2.3784
+ covariates    1.9741   -0.0454
+ var. terms   34.7212    0.0000   17.3606
+ residual     34.7212
+ auto terms    0.2000    0.0400
+
+
+
+ ==> WARNING!  Estimation Difficulties Occured at Iteration  12
+ ==> The model was refit with one less random effect than was requested
+ ==> and the iterations were restarted after this point
+
+
+
+ ==> WARNING!  Estimation Difficulties Occured at Iteration  11
+ ==> The model was refit with one less random effect than was requested
+ ==> and the iterations were restarted after this point
+
+
+
+     o================================o
+     | SuperMix used 0.46 seconds CPU |
+     o================================o

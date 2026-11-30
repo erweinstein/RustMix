@@ -177,7 +177,15 @@ All 2-level categorical examples are fitted with rustmix's Rust engine and compa
 
   On REISBY2 and REISBY4, rustmix's likelihood is higher by 0.007 and 0.0002, because SuperMix stops short.
 - **The `cbctot` setups:** SuperMix's own results are degenerate. The intercept is printed as 0, only 3 of the 5 predictors appear, the level-1 variance is negative and the SEs are in the thousands. **Still to be examined.**
-- **Autocorrelated errors** (2-level only) use the older MIXREG code: EM iterations, then Fisher scoring, with a different output layout (Manual 3.2.6). **Not re-implemented yet.**
+- **Autocorrelated errors** (2-level only; `AutoCor=All` or `Fixed`, `ErrorForm=`, `TimeVar=`, `AutoStart=`). `mixregb.exe` hands these models to a separate engine, `smixlinear2.exe` (the older MIXREG code: EM iterations, then Fisher scoring, with its own output layout; Manual 3.2.6). That engine and its siblings `smixcount2`, `smixnominal2` and `smixordinal2` aren't in the zip of 2.1's engines; they come from the installer's cabinet, and `mixregb` finds them on the search path (`sm-batch.sh` sets `WINEPATH`). Without them the run stops after the syntax echo with only "Can't recognize 'smixlinear2'" in the console. Checked Nov 30 on the Reisby data (intercept, WEEK, ENDOG and WxENDOG; random intercept and WEEK; `AutoStart=0.1`):
+  - **Keywords.** The engine takes `AR1`, `NSAR1`, `MA1` and `ARMA11`. The Manual's syntax table lists `NS_AR1` and `NS_MA1`, which the engine rejects ("INVALID OPTION IN THE ERRORFORM= PARAGRAPH"), and `General` (the setup window's "general autocorrelation") crashes `mixrega` with a Fortran list-directed read error, so the Toeplitz form couldn't be run. In a `.mum` file `ErrorForm=` counts from 0 in the setup window's order: stationary AR1, non-stationary AR1, MA1, ARMA(1,1), general. (rustmix's converter had MA1 for 1; the Manual's `REISBY_AR2.mum` is titled "Non-Stationary AR(1)".)
+  - **Stationary AR(1)**: Ω_jk = ρ^|t_j − t_k| / (1 − ρ²), lags from the time variable, σ² the disturbance variance. rustmix matches SuperMix to every printed digit: −2lnL 2206.838, ρ̂ 0.37148 (SE 0.12212), and all estimates and SEs.
+  - **MA(1)**: Ω_jj = 1 + θ², Ω_jk = −θ at lag 1. Exact again (−2lnL 2209.317, θ̂ −0.20435).
+  - **Non-stationary AR(1)** isn't reproduced. With the Manual's form (zero variance one step before the first occasion), rustmix's maximum is 2206.111, and its likelihood at SuperMix's estimates is 2206.287, but SuperMix prints 2207.441. Five other readings of the time origin and of the covariances don't give 2207.441 either. SuperMix's estimates are the ones in the Manual's text (p = 0.066, 0.909, 0.003).
+  - **ARMA(1,1)**: SuperMix reports "Estimation Difficulties" twice and refits with one random effect fewer; rustmix's fit drives the intercept variance negative. Not compared.
+  - **The AIC and BIC are wrong.** SuperMix counts only the variance terms: for the AR(1) model, AIC = lnL − 5 (4 + 1 variance and autocorrelation terms), leaving out the 4 fixed effects.
+  - **The Manual's `REISBY_AR2.mum` doesn't fit.** Its fixed part is WEEK, WEEKC and WEEKSQ, and WEEKC is WEEK − 2.5, so the model is aliased; the engine reports estimation difficulties. The Manual's text describes WEEK, ENDOG and WxENDOG.
+  - rustmix: `smx_fit()` sends these models to `smx_fit_linear_ar()` (Fisher scoring on Φ(2), σ² and the autocorrelation terms, as SuperMix's second stage).
 
 ## 6. Problems found in SuperMix 2.1
 
@@ -192,6 +200,6 @@ All 2-level categorical examples are fitted with rustmix's Rust engine and compa
 - The non-adaptive quadrature rule (4.3).
 - The exact population-average computation for binary, ordinal and nominal models (4.2).
 - The 3-level categorical models (nested adaptive quadrature: how SuperMix centres the level-2 nodes within each level-3 node).
-- The continuous engine's starting-value stage, the AR models, the `cbctot` setups, and gamma and inverse-Gaussian outcomes (which engine; scale estimation, Manual Table 10.2).
+- The continuous engine's starting-value stage, the non-stationary AR(1) likelihood and the Toeplitz form, the `cbctot` setups, and gamma and inverse-Gaussian outcomes (which engine; scale estimation, Manual Table 10.2).
 - The `[Transforms]` tables in `.mum` files.
 - The scale options (`Scale=deviance/pearson`) for binomial and Poisson models.
