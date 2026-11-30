@@ -1,0 +1,185 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H03:34                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file smkbcd1.inp
+    
+ Model=Binary;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=15;
+ Link=comp_log-log;
+ Distribution=ber;
+ Varnames=  School Class Student Event TimeC TimeD SexM CC TV 'CC*TV' SexTC SexTD CCTC CCTD TVTC TVTD CCTVTC CCTVTD
+     intercept;
+ Title1=TVSFP Onset of Smoking (Waves B through D) Survival Analysis;
+ Title2=DICHOT - 1 random (school) & 3 fixed (plus 4 time effects);
+ DataFile=smkbcd1.dat;
+ Level2ID= School;
+ Dependent= Event;
+ Categories= 0 1;
+ Predictors= intercept TimeC TimeD SexM CC TV;
+ L2Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o==============================================================o
+ | TVSFP Onset of Smoking (Waves B through D) Survival Analysis |
+ | DICHOT - 1 random (school) & 3 fixed (plus 4 time effects)   |
+ o==============================================================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Bernoulli
+    Link Function                            = Complementary Log-Log (CLL)
+    PROB(Success)= 1.0-EXP[-EXP(ETA)]
+
+    Number of Level-2 Units                    28
+    Number of Level-1 Units                    3226
+    Number of Level-1 Units per Level-2 Unit = 
+     51   163    57    30    59   153    34    42    62    56    42    64      
+     86    99    54    46   175    82   123   200   155   264   117   194      
+    202   150   172   294                                                      
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    Event1                0.0000      1.0000      0.8035      0.3974
+    Event2                0.0000      1.0000      0.1965      0.3974
+    intercept             1.0000      1.0000      1.0000      0.0000
+    TimeC                 0.0000      1.0000      0.3354      0.4722
+    TimeD                 0.0000      1.0000      0.1823      0.3861
+    SexM                  0.0000      1.0000      0.4727      0.4993
+    CC                    0.0000      1.0000      0.4823      0.4998
+    TV                    0.0000      1.0000      0.4771      0.4996
+     
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square              3187.4371        3220         0.9899
+    Pearson Chi-square                       3225.0626        3220         1.0016
+    Log Likelihood                          -1593.7186
+    Akaike Information Criterion             3199.4371
+    Schwarz Criterion                        3235.9111
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.6518             0.0908   -18.1973      0.0000
+    TimeC                    0.0389             0.0916     0.4252      0.6707
+    TimeD                    0.3078             0.1030     2.9880      0.0028
+    SexM                     0.0564             0.0797     0.7079      0.4790
+    CC                       0.0414             0.0797     0.5192      0.6036
+    TV                       0.0225             0.0799     0.2823      0.7777
+    
+
+
+
+     o==========================================o
+     | Optimization Method: Adaptive Quadrature |
+     o==========================================o
+    
+    Number of quadrature points =              15
+    Number of free parameters =                 7
+    Number of iterations used =                 5
+    
+    -2lnL (deviance statistic) =       3187.39028
+    Akaike Information Criterion       3201.39028
+    Schwarz Criterion                  3243.94327
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.6570             0.0951   -17.4249      0.0000
+    TimeC                    0.0401             0.0916     0.4371      0.6620
+    TimeD                    0.3106             0.1034     3.0023      0.0027
+    SexM                     0.0575             0.0798     0.7206      0.4712
+    CC                       0.0454             0.0845     0.5368      0.5914
+    TV                       0.0211             0.0838     0.2523      0.8008
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               0.0033         0.0111      0.2951    0.7680
+
+
+   Level 2 covariance matrix
+
+
+                     intercept
+
+   intercept          0.003261
+
+
+   Level 2 correlation matrix
+
+
+                     intercept
+
+   intercept          1.000000
+
+
+
+ Calculation of the intracluster correlation
+ -------------------------------------------
+ residual variance = pi*pi / 6 (assumed)
+ cluster  variance =     0.0033
+
+ intracluster correlation =     0.0033 / (    0.0033 + (pi*pi/6)) = 0.002
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.6557             0.0944   -17.5450      0.0000
+    TimeC                    0.0400             0.0916     0.4372      0.6620
+    TimeD                    0.3104             0.1034     3.0034      0.0027
+    SexM                     0.0575             0.0798     0.7206      0.4711
+    CC                       0.0454             0.0845     0.5368      0.5914
+    TV                       0.0211             0.0838     0.2523      0.8008
+
+
+
+     o================================o
+     | SuperMix used 0.20 seconds CPU |
+     o================================o

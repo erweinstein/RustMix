@@ -1,0 +1,55 @@
+ intercept                         -1.590294
+ NUMMED                            -0.298911
+ GENDER                             0.270119
+ PRIMCARE                          -0.781520
+ INJURY                             0.301700
+ BLODPRES                           0.197329
+ URINE                              0.096882
+ XRAY                               0.073893
+ EXERCISE                           0.598666
+ AGE1                               1.029724
+ AGE2                               1.478098
+ AGE3                               1.118423
+ AGE4                               1.048282
+ AGE5                               0.572230
+ intercept                          0.400848
+ NUMMED                            -0.195136
+ GENDER                             0.134049
+ PRIMCARE                          -0.820716
+ INJURY                             0.235252
+ BLODPRES                           0.238974
+ URINE                             -0.036661
+ XRAY                               0.331776
+ EXERCISE                           0.334586
+ AGE1                               1.053471
+ AGE2                               1.226989
+ AGE3                               0.844442
+ AGE4                               0.864136
+ AGE5                               0.311450
+ intercept                          0.398503
+ NUMMED                            -0.056501
+ GENDER                             0.019836
+ PRIMCARE                          -0.215638
+ INJURY                            -0.038287
+ BLODPRES                           0.258043
+ URINE                             -0.265391
+ XRAY                               0.386084
+ EXERCISE                           0.321675
+ AGE1                               0.319598
+ AGE2                               0.552034
+ AGE3                               0.306944
+ AGE4                               0.346832
+ AGE5                               0.004847
+ ScalFac                            1.000000
+ VarCov( 1, 1) Level-3              0.413056
+ VarCov( 2, 1) Level-3              0.000000
+ VarCov( 2, 2) Level-3              0.638410
+ VarCov( 3, 1) Level-3              0.000000
+ VarCov( 3, 2) Level-3              0.000000
+ VarCov( 3, 3) Level-3              0.613309
+ VarCov( 1, 1) Level-2              3.625561
+ VarCov( 2, 1) Level-2              0.000000
+ VarCov( 2, 2) Level-2              2.121824
+ VarCov( 3, 1) Level-2              0.000000
+ VarCov( 3, 2) Level-2              0.000000
+ VarCov( 3, 3) Level-2              0.824093

@@ -1,0 +1,96 @@
+[Main]
+Type=Mixed Up Model Settings
+DataFile=C:\SuperMixEn Examples\Manual\Binary\tvsfpors.ss3
+Version=0.3
+ModelType=binary
+Region=American
+[Configuration]
+Title1=Logistic 3 level random intercept model
+Title2=TVSFP data
+Level2ID=2
+Level3ID=1
+DepVarType=4
+DepVar=4
+DepVarCatNum=2
+DepVarCats=0
+WriteBayes=0
+ConvCritera=0.0001
+EMiterations=100
+RepVarTerms=1
+AutoCor=0
+ErrorForm=0
+AutoTerms=0
+OutputType=0
+UnitWeight=0
+WeightCol1=-1
+WeightCol2=-1
+WeightCol3=-1
+FuncModel=1
+OptMeth=1
+NumQuad=25
+Quadrature=0
+Prior=0
+[Variables]
+FixedNum=5
+FixedInt=1
+Fixed=6, 7, 8, 9
+Random2Num=1
+Rand2Int=1
+Random2=
+Random3Num=1
+Rand3Int=1
+Random3=
+GenerateMeans=0
+MeansCol=-1
+TimeCol=-1
+GenerateCrossTab=0
+CrossTabCol=-1
+[StartingValues]
+Starting=0
+ErrorVariance=1
+StartFixed=0, 0, 0, 0, 0
+StartCov2=1
+StartCov3=1
+Thresholds=0
+StartAuto=, , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , 
+StartThresh=, 
+[MissingValues]
+Missing=0
+[Patterns]
+ExpVar=0
+Random2=0
+Random3=0
+FixPat=, , , , 
+Cov2Pat=, 
+Cov3Pat=, 
+[Advanced]
+ExpVarIncInt=0
+ExpVarInter=0
+RightCensor=0
+CensorCol=-1
+ModelTerms=0
+TimeOffset=0
+OffsetCol=-1
+DistModelCont=0
+EstScaleCont=0
+RandomThresh2=0
+RandomThresh3=0
+RefCat=0
+DistModelCount=0
+EstScaleCount=0
+Dispersion=1
+DistModelBinary=0
+EstScaleBinary=0
+NumTrials=-1
+[Transforms]
+Number=0
+NumExpVar=1
+ExpVar=1, 1, 1, 3, 
+NumRandom2=1
+Random2=1, 1, 1, 3, 
+NumRandom3=1
+Random3=1, 1, 1, 3, 
+NumThresholds=1
+Thresholds=1, 1, 1, 3, 
+NumInteractions=1
+Interactions=1, 1, 1, 3, 

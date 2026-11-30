@@ -1,0 +1,16 @@
+Model=Continuous;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No;
+Link=identity;
+Distribution=nor;
+Varnames=  PATIENT HDRS WEEK WEEKC WEEKSQ ENDOG WxENDOG intercept;
+Title1=2 level random intcpt & random slope model;
+Title2=REISBY Data. week grand-mean centered ;
+DataFile=REISBY2.dat;
+Level2ID= PATIENT;
+Dependent= HDRS;
+Predictors= intercept ENDOG;
+L1Random= intercept;
+L2Random= intercept ENDOG;
+FixPatType=Free;
+Cov2PatType=Correlated;
+AutoCor=None;

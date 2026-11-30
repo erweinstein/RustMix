@@ -1,0 +1,220 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H02:06                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file nesarc_poi2.inp
+    
+ Model=Count;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=10;
+ Link=log;
+ Distribution=nbin;
+ Dispersion=0.0001;
+ Varnames=  PSU FINWT CONC_DEP AGE_DEP N_DEP intercept;
+ Title1=Level 2 Poisson log model;
+ Title2=NESARC data;
+ DataFile=nesarc_poi2.dat;
+ Level2ID= PSU;
+ Dependent= N_DEP;
+ Predictors= intercept CONC_DEP AGE_DEP;
+ L2Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o===========================o
+ | Level 2 Poisson log model |
+ | NESARC data               |
+ o===========================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Negative Binomial
+    Link Function                            = Log
+    Number of Level-2 Units                    395
+    Number of Level-1 Units                    1981
+    Number of Level-1 Units per Level-2 Unit = 
+      8     1     1     5     5     5     1     5     1     5     2     5      
+      3    31    16     3     1     7     5     3     2     1     9     1      
+      7     6     3    22     8     1     8     2     1     1     1     2      
+      5    51     8    25     8    10     4     1     4     4    10     2      
+     19     7     5     2     2    10     7     3     1     6     6     1      
+      3     8     4     3    10     2     4     2     1     6     2     1      
+     16    18     5     3     7     3     1     6     4     8     5     3      
+      2    20     8     1     3     4     2     3     1     7     1     2      
+      4     8     3     4     9     1     1    33     2     7     2     2      
+      3     3     3     3    11     5     6     1     7     2     5     2      
+      6     1     3     7     3     3     1     2     4     2     3     3      
+      7     3     7     2     4     2     3     1     2     4    12     3      
+      2     1     1     3     1     2     2     2     2     6     2     3      
+      5     4     1     8     1     5     5    20     1     1     5     8      
+      4     1     1     3     1    26     3     3     5     2     3     4      
+      1     3    14     3     6     3     2     6     2     3     2     2      
+      1     3     4     1     9     7     3    10     2     5     2     1      
+      1     1     2     5     2     1     2     8     3     3     9     1      
+      2    10     2     8     5     3     5     6     3     5    15     6      
+      1     1     1     2     9     7     1     2     1     4     5     1      
+      2     3     3    18     7     2    57    34     7    10     4     7      
+      3     1     5     2     3     3     2     2     6     5     7     2      
+      7     3     1     7     2     5     1     3     1     7    10     6      
+      3     1    12     6    10    21     5    16     3     4     8     1      
+      1     3     4     7     2     5     8     3     2     3     1     3      
+      2     2     5     6     2     4    21     1     7    13    10     1      
+      2     2     2     5     1     2     4     1     2     1     1    15      
+      5     2     1     8     2    12     5     1     2     1     2     4      
+      2     4     4     2     6     1    13     2     1     2    15     1      
+      7     1     2     6    17    10     2    16     3     1     1     3      
+      1     5     1     1     2     1     3     5     3     8    11     1      
+      8    10     7     6     6     6    18     2     2     1     3     1      
+      2     1     9     1     3     2     3    16     3     1     1            
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    N_DEP                 1.0000     29.0000      1.8970      2.3304
+    intercept             1.0000      1.0000      1.0000      0.0000
+    CONC_DEP              0.0000      1.0000      0.8304      0.3754
+    AGE_DEP               5.0000     84.0000     32.1100     15.8535
+     
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square              2591.5883        1978         1.3102
+    Pearson Chi-square                       4404.7715        1978         2.2269
+    Log Likelihood                          -3602.9286
+    Akaike Information Criterion             7211.8573
+    Schwarz Criterion                        7228.6314
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept                0.8753             0.0570    15.3670      0.0000
+    CONC_DEP                 0.3093             0.0491     6.3001      0.0000
+    AGE_DEP                 -0.0166             0.0011   -14.5915      0.0000
+
+
+      Event Rate Ratio and 95% Event Rate Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Event Rate      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept                0.8753             2.3996     2.1461      2.6830
+    CONC_DEP                 0.3093             1.3624     1.2375      1.5000
+    AGE_DEP                 -0.0166             0.9836     0.9814      0.9858
+    
+
+
+
+     o==========================================o
+     | Optimization Method: Adaptive Quadrature |
+     o==========================================o
+    
+    Number of quadrature points =              10
+    Number of free parameters =                 4
+    Number of iterations used =                 4
+    
+    -2lnL (deviance statistic) =       7000.81243
+    Akaike Information Criterion       7008.81243
+    Schwarz Criterion                  7031.17786
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept                0.7982             0.0641    12.4471      0.0000
+    CONC_DEP                 0.2922             0.0510     5.7270      0.0000
+    AGE_DEP                 -0.0165             0.0012   -13.9420      0.0000
+
+
+      Event Rate Ratio and 95% Event Rate Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Event Rate      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept                0.7982             2.2216     1.9592      2.5191
+    CONC_DEP                 0.2922             1.3394     1.2119      1.4802
+    AGE_DEP                 -0.0165             0.9836     0.9813      0.9859
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               0.1346         0.0184      7.3038    0.0000
+
+
+   Level 2 covariance matrix
+
+
+                     intercept
+
+   intercept          0.134618
+
+
+   Level 2 correlation matrix
+
+
+                     intercept
+
+   intercept          1.000000
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept                0.7982             0.0641    12.4471      0.0000
+    CONC_DEP                 0.2922             0.0510     5.7270      0.0000
+    AGE_DEP                 -0.0165             0.0012   -13.9420      0.0000
+
+
+      Event Rate Ratio and 95% Event Rate Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Event Rate      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept                0.7982             2.2216     1.9592      2.5191
+    CONC_DEP                 0.2922             1.3394     1.2119      1.4802
+    AGE_DEP                 -0.0165             0.9836     0.9813      0.9859
+
+
+
+     o================================o
+     | SuperMix used 0.54 seconds CPU |
+     o================================o

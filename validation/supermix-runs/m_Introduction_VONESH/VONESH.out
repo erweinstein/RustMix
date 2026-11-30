@@ -1,0 +1,171 @@
+    
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Continuous Outcomes           |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H02:12                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ Model specifications are as follows:
+
+
+ Model=Continuous;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means;
+ Link=identity;
+ Distribution=nor;
+ Varnames=  device occasion supply pressure rate Ln_Rate Pres_Sq sup_pres intercept;
+ Title1=vONESH DATA;
+ DataFile=VONESH.dat;
+ Level2ID= device;
+ Dependent= rate;
+ Predictors= intercept occasion pressure;
+ L1Random= intercept;
+ L2Random= intercept;
+ FixStart= 0 0 0;
+ ErrStart= 1;
+ Cov2Start= 0.0001;
+ FixPatType=Free;
+ Cov2PatType=User-Defined;
+ Cov2Pat= 0;
+ AutoCor=None;
+
+ Numbers of observations 
+ ----------------------- 
+
+ Level 2 observations =       20
+ Level 1 observations =      140
+
+ N2     :       1       2       3       4       5       6       7       8
+ N1     :       7       7       7       7       7       7       7       7
+
+ N2     :       9      10      11      12      13      14      15      16
+ N1     :       7       7       7       7       7       7       7       7
+
+ N2     :      17      18      19      20
+ N1     :       7       7       7       7
+      
+
+ Descriptive statistics for all variables
+ ----------------------------------------
+
+ Variable                   Minimum       Maximum         Mean      Stand. Dev.
+
+ Dependent
+ ---------
+ rate                        0.6500       64.8300       37.3973       18.5342
+
+ Random-Effects
+ --------------
+ intercept        (2)        1.0000        1.0000        1.0000        0.0000
+ intercept        (1)        1.0000        1.0000        1.0000        0.0000
+
+ Fixed Regressor(s)
+ ------------------
+ intercept                   1.0000        1.0000        1.0000        0.0000
+ occasion                    1.0000        7.0000        4.0000        2.0072
+ pressure                   23.5000      303.0000      153.7500       94.6163
+     
+
+ Log Likelihood                 =  -121832.5714
+ Number of free parameters      =             1
+
+
+
+ Variance/covariance components
+ ------------------------------ 
+
+
+  Level 1                               Estimate     Std.Err.      Z-value   p-value 
+  -------                               --------     --------      -------   -------
+  intercept       /intercept          1737.98272      0.11953  14539.55402   0.00000
+      
+
+ ---------------------------------------
+ Convergence attained in    4 iterations
+ ---------------------------------------
+
+
+
+
+ o=============o
+ | vONESH DATA |
+ |             |
+ o=============o
+
+ Maximum likelihood estimates
+ ----------------------------
+
+
+ Fixed regressor(s)
+ ------------------
+
+  Variable                 Estimate      Std.Err.      Z-value       p-value
+  -------                  --------      --------      -------       -------
+  intercept               -13.11692       3.63306      -3.61043       0.00031
+  occasion                 34.23368       4.46393       7.66896       0.00000
+  pressure                 -0.56208       0.09470      -5.93559       0.00000
+
+ Log Likelihood                 =     -502.3744
+ -2 Log Likelihood (Deviance)   =     1004.7487
+ Akaike's Information Criterion =     1012.7487
+ Schwarz's Bayesian Criterion   =     1016.7316
+ Number of free parameters      =             4
+
+
+
+ Variance/covariance components
+ ------------------------------
+
+
+  Level 1                               Estimate     Std.Err.      Z-value   p-value
+  -------                               --------     --------      -------   -------
+  intercept       /intercept            76.62306      9.15822      8.36659   0.00000
+
+
+ Level 2 Covariance Matrix
+ -------------------------
+
+                     intercept
+
+   intercept           0.00010
+
+
+ Level 2 Correlation Matrix
+ --------------------------
+
+                     intercept
+
+   intercept            1.0000
+
+
+ Level 1 Covariance Matrix
+ -------------------------
+
+                     intercept
+
+   intercept          76.62306
+
+
+ Level 1 Correlation Matrix
+ --------------------------
+
+                     intercept
+
+   intercept            1.0000
+
+
+ Cpu Time (Seconds) :        0.680
+
+ o---------------------------------------------------o 
+ |  End of SuperMix Analysis for Continuous Outcomes | 
+ o---------------------------------------------------o 
+
+

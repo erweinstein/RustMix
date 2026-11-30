@@ -1,0 +1,16 @@
+Model=Continuous;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means;
+Link=identity;
+Distribution=nor;
+Varnames=  PATIENT HDRS WEEK WEEKC WEEKSQ ENDOG WxENDOG intercept;
+Title1=2 level random intcpt & random slope model - quadratic trend;
+Title2=REISBY Data;
+DataFile=REISBY4.dat;
+Level2ID= PATIENT;
+Dependent= HDRS;
+Predictors= intercept WEEK WxENDOG;
+L1Random= intercept;
+L2Random= intercept WEEK WxENDOG;
+FixPatType=Free;
+Cov2PatType=Correlated;
+AutoCor=None;

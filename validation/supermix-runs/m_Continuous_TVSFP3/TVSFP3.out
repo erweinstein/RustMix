@@ -1,0 +1,42 @@
+    
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Continuous Outcomes           |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H00:23                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ Model specifications are as follows:
+
+
+ Model=Continuous;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No;
+ Link=identity;
+ Distribution=nor;
+ Varnames=  SCHOOL CLASS POSTTHKS PRETHKS CC TV CCxTV intercept;
+ Title1=3 level model - L-2 ID: Class; L-3 ID: School;
+ Title2=TVSFP data;
+ DataFile=TVSFP3.dat;
+ Level2ID= CLASS;
+ Level3ID= SCHOOL;
+ Dependent= POSTTHKS;
+ Predictors= intercept CC TV CCxTV;
+ L1Random= intercept;
+ L2Random= intercept;
+ L3Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+ Cov3PatType=Correlated;
+ AutoCor=None;
+
+  ***************************************************
+   SYNTAX ERROR: Misspelt keyword : L-3                             
+  ***************************************************

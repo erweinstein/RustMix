@@ -1,0 +1,16 @@
+Model=Continuous;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No;
+Link=identity;
+Distribution=nor;
+Varnames=  PSU WEIGHT WHITEOTH BLACK HISPANIC M_S_DEP ARG_DEP AGE_DEP intercept;
+Title1=Subset of NESARC data;
+Title2=MS_Dep and Arg_Dep as predictors;
+DataFile=nesarc_ll2.dat;
+Level2ID= PSU;
+Dependent= AGE_DEP;
+Predictors= intercept M_S_DEP ARG_DEP;
+L1Random= intercept;
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;
+AutoCor=None;

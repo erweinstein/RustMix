@@ -1,0 +1,15 @@
+Model=Count;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=ADAP NQuadPTS=20;
+Link=log;
+Distribution=nbin;
+Dispersion=0;
+Varnames=  ID Headache Period1 Period2 Period3 Period4 DrugAsp NPeriods NTDays intercept;
+Title1=2 level Poisson log random intercept model;
+Title2=ASPART data;
+DataFile=aspart1.dat;
+Level2ID= ID;
+Dependent= Headache;
+Predictors= intercept Period1 Period2 Period3 Period4 DrugAsp;
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;

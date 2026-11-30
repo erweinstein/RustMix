@@ -1,0 +1,84 @@
+[Main]
+Type=Mixed Up Model Settings
+DataFile=C:\Program Files\SuperMix\Examples\Survival\SMKBCD2.ss3
+Version=0.3
+ModelType=binary
+Region=American
+[Configuration]
+Title1=TVSFP Onset of Smoking (Waves B through D) Survival Analysis
+Title2=DICHOT - 1 random (school) & 3 fixed (plus 4 time effects)
+Level2ID=1
+Level3ID=-1
+DepVarType=4
+DepVar=4
+DepVarCatNum=2
+DepVarCats=0
+WriteBayes=0
+ConvCritera=0.0001
+EMiterations=100
+RepVarTerms=1
+AutoCor=0
+ErrorForm=0
+AutoTerms=0
+UnitWeight=0
+WeightCol1=-1
+WeightCol2=-1
+WeightCol3=-1
+FuncModel=2
+OptMeth=1
+NumQuad=15
+Quadrature=0
+Prior=0
+[Variables]
+FixedNum=6
+FixedInt=1
+Fixed=5, 6, 7, 8, 9
+Random2Num=1
+Rand2Int=1
+Random2=
+Random3Num=1
+Rand3Int=1
+Random3=
+GenerateMeans=0
+MeansCol=-1
+TimeCol=-1
+GenerateCrossTab=0
+CrossTabCol=-1
+[StartingValues]
+Starting=0
+ErrorVariance=1
+StartFixed=0, 0, 0, 0, 0, 0
+StartCov2=1
+StartCov3=, 
+Thresholds=0
+StartAuto=, , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , , 
+StartThresh=, 
+[MissingValues]
+Missing=0
+[Patterns]
+ExpVar=0
+Random2=0
+Random3=0
+FixPat=, , , , 
+Cov2Pat=, 
+Cov3Pat=, 
+[Advanced]
+ExpVarIncInt=0
+ExpVarInter=0
+ExpVarExts=1
+RightCensor=0
+CensorCol=-1
+ModelTerms=1
+TimeOffset=0
+OffsetCol=-1
+DistModelCont=0
+EstScaleCont=0
+RandomThresh2=0
+RandomThresh3=0
+RefCat=0
+DistModelCount=0
+EstScaleCount=0
+Dispersion=1
+DistModelBinary=0
+EstScaleBinary=0
+NumTrials=-1

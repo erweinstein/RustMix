@@ -1,0 +1,16 @@
+Model=Count;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=10;
+Link=log;
+Distribution=Poi;
+Scale=none;
+Varnames=  PSU FINWT CONC_DEP AGE_DEP N_DEP intercept;
+Title1=Level 2 Poisson log model;
+Title2=NESARC data;
+DataFile=nesarc_poi1w.dat;
+Level2ID= PSU;
+Dependent= N_DEP;
+Predictors= intercept CONC_DEP AGE_DEP;
+L2Random= intercept;
+Weight1= FINWT;
+FixPatType=Free;
+Cov2PatType=Correlated;

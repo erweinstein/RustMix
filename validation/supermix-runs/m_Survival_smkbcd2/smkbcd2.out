@@ -1,0 +1,250 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H03:39                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file smkbcd2.inp
+    
+ Model=Binary;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=15;
+ Link=comp_log-log;
+ Distribution=ber;
+ Varnames=  School Class Student Event TimeC TimeD SexM CC TV 'CC*TV' SexTC SexTD CCTC CCTD TVTC TVTD CCTVTC CCTVTD
+     intercept;
+ Title1=TVSFP Onset of Smoking (Waves B through D) Survival Analysis;
+ Title2=DICHOT - 1 random (school) & 3 fixed (plus 4 time effects);
+ DataFile=smkbcd2.dat;
+ Level2ID= School;
+ Dependent= Event;
+ Categories= 0 1;
+ Predictors= intercept TimeC TimeD SexM CC TV SexTC SexTD;
+ L2Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+ TransformNames= Sex at TimeC Sex at TimeD;
+ Transf_Start= Sex at TimeC;
+ FixTransf= 0 0 0 1 0 0 1 0;
+ Cov2Transf= 0;
+ Transf_End= Sex at TimeC;
+ Transf_Start= Sex at TimeD;
+ FixTransf= 0 0 0 1 0 0 0 1;
+ Cov2Transf= 0;
+ Transf_End= Sex at TimeD;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o==============================================================o
+ | TVSFP Onset of Smoking (Waves B through D) Survival Analysis |
+ | DICHOT - 1 random (school) & 3 fixed (plus 4 time effects)   |
+ o==============================================================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Bernoulli
+    Link Function                            = Complementary Log-Log (CLL)
+    PROB(Success)= 1.0-EXP[-EXP(ETA)]
+
+    Number of Level-2 Units                    28
+    Number of Level-1 Units                    3226
+    Number of Level-1 Units per Level-2 Unit = 
+     51   163    57    30    59   153    34    42    62    56    42    64      
+     86    99    54    46   175    82   123   200   155   264   117   194      
+    202   150   172   294                                                      
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    Event1                0.0000      1.0000      0.8035      0.3974
+    Event2                0.0000      1.0000      0.1965      0.3974
+    intercept             1.0000      1.0000      1.0000      0.0000
+    TimeC                 0.0000      1.0000      0.3354      0.4722
+    TimeD                 0.0000      1.0000      0.1823      0.3861
+    SexM                  0.0000      1.0000      0.4727      0.4993
+    CC                    0.0000      1.0000      0.4823      0.4998
+    TV                    0.0000      1.0000      0.4771      0.4996
+    SexTC                 0.0000      1.0000      0.1559      0.3628
+    SexTD                 0.0000      1.0000      0.0868      0.2816
+     
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square              3179.4101        3218         0.9880
+    Pearson Chi-square                       3226.0942        3218         1.0025
+    Log Likelihood                          -1589.7051
+    Akaike Information Criterion             3195.4101
+    Schwarz Criterion                        3244.0421
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.7803             0.1048   -16.9901      0.0000
+    TimeC                    0.2599             0.1277     2.0358      0.0418
+    TimeD                    0.5338             0.1431     3.7306      0.0002
+    SexM                     0.3052             0.1190     2.5650      0.0103
+    CC                       0.0435             0.0798     0.5453      0.5856
+    TV                       0.0218             0.0799     0.2728      0.7850
+    SexTC                   -0.4523             0.1844    -2.4530      0.0142
+    SexTD                   -0.4577             0.2071    -2.2104      0.0271
+    
+
+
+
+     o==========================================o
+     | Optimization Method: Adaptive Quadrature |
+     o==========================================o
+    
+    Number of quadrature points =              15
+    Number of free parameters =                 9
+    Number of iterations used =                 6
+    
+    -2lnL (deviance statistic) =       3179.37598
+    Akaike Information Criterion       3197.37598
+    Schwarz Criterion                  3252.08696
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.7844             0.1081   -16.5029      0.0000
+    TimeC                    0.2605             0.1277     2.0401      0.0413
+    TimeD                    0.5359             0.1434     3.7371      0.0002
+    SexM                     0.3058             0.1190     2.5692      0.0102
+    CC                       0.0467             0.0839     0.5568      0.5777
+    TV                       0.0208             0.0829     0.2505      0.8022
+    SexTC                   -0.4518             0.1844    -2.4497      0.0143
+    SexTD                   -0.4576             0.2071    -2.2094      0.0271
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               0.0025         0.0113      0.2216    0.8247
+
+
+   Level 2 covariance matrix
+
+
+                     intercept
+
+   intercept          0.002507
+
+
+   Level 2 correlation matrix
+
+
+                     intercept
+
+   intercept          1.000000
+
+
+
+ Calculation of the intracluster correlation
+ -------------------------------------------
+ residual variance = pi*pi / 6 (assumed)
+ cluster  variance =     0.0025
+
+ intracluster correlation =     0.0025 / (    0.0025 + (pi*pi/6)) = 0.002
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.7833             0.1074   -16.5993      0.0000
+    TimeC                    0.2604             0.1277     2.0402      0.0413
+    TimeD                    0.5357             0.1433     3.7383      0.0002
+    SexM                     0.3057             0.1190     2.5693      0.0102
+    CC                       0.0467             0.0838     0.5569      0.5776
+    TV                       0.0208             0.0829     0.2505      0.8022
+    SexTC                   -0.4517             0.1844    -2.4496      0.0143
+    SexTD                   -0.4575             0.2070    -2.2095      0.0271
+
+
+            |--------------------------------------| 
+            |        TESTING OF TRANSFORMS         | 
+            |  (General Linear Hypothesis Testing) | 
+            |--------------------------------------| 
+
+
+  ---------------------------------------------------------------------------------------
+    Coefficients                                      Estimate    Transform No.   
+                                                                     1         2
+  ---------------------------------------------------------------------------------------
+     1 intercept                                    -1.78438    0.0000    0.0000
+     2 TimeC                                         0.26051    0.0000    0.0000
+     3 TimeD                                         0.53589    0.0000    0.0000
+     4 SexM                                          0.30582    1.0000    1.0000
+     5 CC                                            0.04671    0.0000    0.0000
+     6 TV                                            0.02078    0.0000    0.0000
+     7 SexTC                                        -0.45179    1.0000    0.0000
+     8 SexTD                                        -0.45759    0.0000    1.0000
+     9 Var(intercept)                                0.00251    0.0000    0.0000
+   
+    Transform Estimate                                         -0.1460   -0.1518
+    Standard Error                                              0.1410    0.1696
+    Z-Statistic                                                -1.0349   -0.8948
+    Exceedence Pobability                                       0.3007    0.3709
+
+
+     Population average results for Linear transforms 
+     ------------------------------------------------ 
+
+  ---------------------------------------------------------------------------------------
+    Coefficients                                      Estimate    Transform No.   
+                                                                     1         2
+  ---------------------------------------------------------------------------------------
+     1 intercept                                    -1.78333    0.0000    0.0000
+     2 TimeC                                         0.26044    0.0000    0.0000
+     3 TimeD                                         0.53573    0.0000    0.0000
+     4 SexM                                          0.30574    1.0000    1.0000
+     5 CC                                            0.04669    0.0000    0.0000
+     6 TV                                            0.02077    0.0000    0.0000
+     7 SexTC                                        -0.45167    1.0000    0.0000
+     8 SexTD                                        -0.45746    0.0000    1.0000
+   
+    Transform Estimate                                         -0.1459   -0.1517
+    Standard Error                                              0.1410    0.1696
+    Z-Statistic                                                -1.0349   -0.8947
+    Exceedence Pobability                                       0.3007    0.3709
+
+
+
+     o================================o
+     | SuperMix used 0.23 seconds CPU |
+     o================================o

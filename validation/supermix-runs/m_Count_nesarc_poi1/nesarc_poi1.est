@@ -1,0 +1,5 @@
+ intercept                          0.798221
+ CONC_DEP                           0.292196
+ AGE_DEP                           -0.016519
+ ScalFac                            1.000000
+ VarCov( 1, 1) Level-2              0.134668

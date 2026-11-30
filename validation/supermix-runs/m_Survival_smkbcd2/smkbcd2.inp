@@ -1,0 +1,25 @@
+Model=Binary;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=15;
+Link=comp_log-log;
+Distribution=ber;
+Varnames=  School Class Student Event TimeC TimeD SexM CC TV 'CC*TV' SexTC SexTD CCTC CCTD TVTC TVTD CCTVTC CCTVTD
+    intercept;
+Title1=TVSFP Onset of Smoking (Waves B through D) Survival Analysis;
+Title2=DICHOT - 1 random (school) & 3 fixed (plus 4 time effects);
+DataFile=smkbcd2.dat;
+Level2ID= School;
+Dependent= Event;
+Categories= 0 1;
+Predictors= intercept TimeC TimeD SexM CC TV SexTC SexTD;
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;
+TransformNames= Sex at TimeC Sex at TimeD;
+Transf_Start= Sex at TimeC;
+FixTransf= 0 0 0 1 0 0 1 0;
+Cov2Transf= 0;
+Transf_End= Sex at TimeC;
+Transf_Start= Sex at TimeD;
+FixTransf= 0 0 0 1 0 0 0 1;
+Cov2Transf= 0;
+Transf_End= Sex at TimeD;

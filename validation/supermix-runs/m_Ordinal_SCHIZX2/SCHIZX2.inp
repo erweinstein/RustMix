@@ -1,0 +1,18 @@
+Model=Ordinal;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means ModelTerms=subtract Method=ADAP NQuadPTS=10;
+Link=logistic;
+ThRandom2=no;
+Varnames=  ID IMPS79 IMPS79D IMPS79O DRUG WEEK SQRTWEEK WSQRTxDRUG intercept;
+Title1=Random intercept and trend ordinal logistic model;
+Title2=NIMH SCHIZ data;
+DataFile=SCHIZX2.dat;
+Level2ID= ID;
+Dependent= IMPS79O;
+Categories= 1 2 3 4;
+Crosstab= SQRTWEEK;
+Dependent_Miss=-9;
+Global_Miss=-9;
+Predictors= SQRTWEEK DRUG WSQRTxDRUG;
+L2Random= intercept SQRTWEEK;
+FixPatType=Free;
+Cov2PatType=Correlated;

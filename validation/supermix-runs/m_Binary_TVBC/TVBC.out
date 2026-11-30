@@ -1,0 +1,42 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 09H55:59                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file TVBC.inp
+    
+ Model=Binary;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No Method=ADAP NQuadPTS=25;
+ Link=logistic;
+ Distribution=ber;
+ Varnames=  School Class THKSord THKSbin PreTHKS CC TV 'CC*TV' intercept;
+ Title1=Logistic 2 level random intercept model;
+ Title2=TVSFP data;
+ DataFile=TVBC.dat;
+ Level2ID= Class;
+ Dependent= THKSbin;
+ Categories= 0 1;
+ Predictors= intercept CC TV 'CC*TV' 'NA';
+ L2Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+  -------------------------------------------------------
+   WARNING:   1 OF THE NAMES IN PREDICTORS= PARAGRAPH DO NOT
+         MATCH INPUT NAMES: CHECK RELEVANT PARAGRAPH 
+  -------------------------------------------------------

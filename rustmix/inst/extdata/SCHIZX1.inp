@@ -1,0 +1,17 @@
+Model=Ordinal;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No ModelTerms=subtract Method=ADAP NQuadPTS=25;
+Link=logistic;
+ThRandom2=no;
+Varnames=  ID IMPS79 IMPS79D IMPS79O DRUG WEEK SQRTWEEK WSQRTxDRUG intercept;
+Title1=Random intercept ordinal logistic regression model;
+Title2=NIMH SCHIZ data;
+DataFile=SCHIZX1.dat;
+Level2ID= ID;
+Dependent= IMPS79O;
+Categories= 1 2 3 4;
+Dependent_Miss=-9;
+Global_Miss=-9;
+Predictors= DRUG SQRTWEEK WSQRTxDRUG;
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;

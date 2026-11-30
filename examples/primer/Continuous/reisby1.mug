@@ -1,0 +1,13 @@
+[Main]
+Type=Mixed Up Graph
+Version=0.9
+SSFileNamePath=C:\SuperMixEn Examples\Primer\Continuous\reisby.ss3
+[GraphDefinition]
+SeriesIDColumnGUID=0
+ColourIDColumnGUID=0
+FilterIDColumnGUID=0
+XDataColumnGUID=3
+YDataColumnGUID=2
+AverageMultivalued=False
+DrawLine=True
+DrawPoints=False

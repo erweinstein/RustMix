@@ -1,0 +1,20 @@
+ intercept                         -0.617411
+ SECTION8                           0.643917
+ TIME1                              2.540834
+ TIME2                              2.952774
+ TIME3                              2.550163
+ SECT8T1                           -0.846091
+ SECT8T2                           -1.776182
+ SECT8T3                           -1.144796
+ intercept                         -2.595671
+ SECTION8                           0.814942
+ TIME1                              3.202459
+ TIME2                              3.861291
+ TIME3                              4.269235
+ SECT8T1                            1.228867
+ SECT8T2                            1.228867
+ SECT8T3                            0.230672
+ ScalFac                            1.000000
+ VarCov( 1, 1) Level-2              2.572831
+ VarCov( 2, 1) Level-2              2.750775
+ VarCov( 2, 2) Level-2              5.709421

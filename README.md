@@ -1,0 +1,42 @@
+# RustMix
+
+RustMix is an open-source counterpart to **SuperMix**, the mixed-effects modeling program by Donald Hedeker,
+Robert Gibbons, Stephen du Toit and colleagues (Scientific Software International). It has three parts:
+
+1. **A careful analysis of SuperMix** ([docs/SuperMix-program-internals.md](docs/SuperMix-program-internals.md)).
+   It covers what the program computes, how, and in which files, checked by running SuperMix 2.1's own engines on
+   the Manual's and Primer's examples.
+2. **`rustmix`, an R package** ([rustmix/](rustmix/)). It fits the same models, does the computing in Rust, and
+   reads and writes SuperMix's files: spreadsheets (`.ss3`), model setups (`.mum`), syntax (`.inp`), data (`.dat`)
+   and results.
+3. **A standalone app** (to come). It will reproduce SuperMix's workflow, its choices and its output, in the
+   same design language as HLMSteps.
+
+Where SuperMix is clearly wrong, RustMix doesn't copy the mistake. It fixes the problem and documents the
+difference.
+
+## Status (November 30, 2026)
+
+- **Files:**
+  - Readers and writers for `.ss3`, `.mum`, `.inp` and `.dat`.
+  - Converting a `.mum` gives the syntax SuperMix's setup window writes, for all 13 example pairs.
+  - The `.dat` files are byte-identical to SuperMix's.
+- **Two-level models for categorical outcomes:** binary and binomial (logistic, probit, complementary log-log,
+  log-log), ordinal (including threshold interactions and censored/survival data), nominal, Poisson (with
+  exposure offset) and negative binomial.
+  - Estimation is by adaptive Gauss-Hermite quadrature with exact Newton-Raphson steps, as SuperMix does it.
+  - Design weights are supported.
+  - Estimates, standard errors and deviances match SuperMix 2.1 on the Manual's and Primer's examples.
+- **Next:** continuous outcomes (SuperMix's Fisher-scoring engine, including autocorrelated errors),
+  three-level models, SuperMix-style output and results files, population-average estimates, then the app.
+
+## Layout
+
+| Folder | Contents |
+|---|---|
+| `rustmix/` | the R package (R code, Rust core in `src/rust`, tests) |
+| `docs/` | analysis of SuperMix |
+| `examples/` | SuperMix's example files from SSI's website (see `examples/README.md`) |
+| `validation/` | scripts that run SuperMix's engines under Wine and compare results, plus `supermix-runs/`, the reference results |
+
+SuperMix's programs, installers and license key are not in this repository.

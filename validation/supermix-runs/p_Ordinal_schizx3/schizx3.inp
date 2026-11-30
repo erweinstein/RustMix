@@ -1,0 +1,18 @@
+Model=Ordinal;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means ModelTerms=subtract Method=ADAP NQuadPTS=20;
+Link=probit;
+ThRandom2=no;
+Varnames=  Patient Imps79 Imps79D Imps79O TxDrug Week SqrtWeek 'Tx*SWeek' intercept;
+Title1=NIMH Schiz Data - 7 timepoints;
+Title2=IMPS79 (ordinal) across SQRT week - 2 random effects;
+DataFile=schizx3.dat;
+Level2ID= Patient;
+Dependent= Imps79O;
+Categories= 1 2 3 4;
+Crosstab= SqrtWeek;
+Dependent_Miss=-9;
+Global_Miss=-9;
+Predictors= TxDrug SqrtWeek 'Tx*SWeek';
+L2Random= intercept SqrtWeek;
+FixPatType=Free;
+Cov2PatType=Correlated;

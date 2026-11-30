@@ -1,0 +1,291 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H03:23                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file SCHIZX2.inp
+    
+ Model=Ordinal;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means ModelTerms=subtract Method=ADAP NQuadPTS=10;
+ Link=logistic;
+ ThRandom2=no;
+ Varnames=  ID IMPS79 IMPS79D IMPS79O DRUG WEEK SQRTWEEK WSQRTxDRUG intercept;
+ Title1=Random intercept and trend ordinal logistic model;
+ Title2=NIMH SCHIZ data;
+ DataFile=SCHIZX2.dat;
+ Level2ID= ID;
+ Dependent= IMPS79O;
+ Categories= 1 2 3 4;
+ Crosstab= SQRTWEEK;
+ Dependent_Miss=-9;
+ Global_Miss=-9;
+ Predictors= SQRTWEEK DRUG WSQRTxDRUG;
+ L2Random= intercept SQRTWEEK;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o===================================================o
+ | Random intercept and trend ordinal logistic model |
+ | NIMH SCHIZ data                                   |
+ o===================================================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Multinomial
+    Link Function                            = Cumulative Logit
+    Number of Level-2 Units                    437
+    Number of Level-1 Units                    1603
+    Number of Level-1 Units per Level-2 Unit = 
+      4     4     3     4     4     4     4     4     4     3     4     4      
+      4     2     3     4     3     4     3     4     4     4     3     3      
+      2     4     4     4     4     4     3     4     4     4     4     4      
+      4     4     4     4     2     3     4     3     4     4     4     3      
+      4     4     2     2     4     5     4     2     4     4     3     4      
+      4     3     2     3     4     4     4     4     4     4     2     4      
+      4     4     5     4     4     2     2     4     2     4     4     3      
+      3     4     4     4     4     4     4     4     4     3     3     4      
+      2     3     4     4     4     2     5     3     4     4     2     4      
+      4     4     2     4     4     4     4     4     4     4     4     4      
+      5     2     4     3     4     4     2     2     4     4     4     4      
+      4     2     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     2     4     4     2     4     4     4     3     4      
+      2     4     4     3     2     3     4     4     3     3     4     3      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     2     3     3     5     4     3     4     4     3     2      
+      4     4     4     4     4     3     3     4     4     4     4     4      
+      4     4     4     4     4     4     4     4     4     4     3     4      
+      4     4     4     4     4     2     3     4     4     4     2     4      
+      4     4     4     3     4     4     4     4     4     4     4     4      
+      3     4     4     3     4     4     2     4     4     4     4     2      
+      4     4     4     2     4     4     4     3     3     4     3     4      
+      2     4     4     4     3     3     4     4     4     4     3     3      
+      4     3     4     4     4     4     4     3     4     4     4     4      
+      4     3     3     4     2     4     4     4     4     4     4     4      
+      4     3     4     4     3     3     4     2     4     3     3     3      
+      4     4     4     4     4     4     4     3     2     3     4     4      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     4     4     4     4     4     4     4     4     2      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     2     4     4     4     4     3     4     4     4      
+      4     3     4     4     4     4     4     4     3     3     3     4      
+      4     4     4     4     2     3     4     2     4     2     2     4      
+      4     3     4     4     4     2     4     4     4     4     3     4      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     4     4     3     4     4     4     4     2     4      
+      4     4     4     4     4                                                
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    IMPS79O1              0.0000      1.0000      0.1185      0.3233
+    IMPS79O2              0.0000      1.0000      0.2957      0.4565
+    IMPS79O3              0.0000      1.0000      0.2570      0.4371
+    IMPS79O4              0.0000      1.0000      0.3288      0.4699
+    SQRTWEEK              0.0000      2.4495      1.2204      0.8965
+    DRUG                  0.0000      1.0000      0.7642      0.4246
+    WSQRTxDRUG            0.0000      2.4495      0.9442      0.9454
+     
+
+ Two-way table of Response Variable by SQRTWEEK
+ ----------------------------------------------
+      Y-Category    X-Category     Frequency
+      ----------    ----------     ---------
+               1          0.00             1
+               1          1.00            23
+               1          1.41             3
+               1          1.73            54
+               1          2.00             5
+               1          2.24             3
+               1          2.45           101
+               2          0.00            54
+               2          1.00           135
+               2          1.41             4
+               2          1.73           132
+               2          2.00             3
+               2          2.24             4
+               2          2.45           142
+               3          0.00           122
+               3          1.00           124
+               3          1.41             2
+               3          1.73           113
+               3          2.00             2
+               3          2.24             0
+               3          2.45            49
+               4          0.00           257
+               4          1.00           144
+               4          1.41             5
+               4          1.73            75
+               4          2.00             1
+               4          2.24             2
+               4          2.45            43
+
+                        Total:          1603
+
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square              3756.1953        1597         2.3520
+    Pearson Chi-square                       4426.4742        1597         2.7717
+    Log Likelihood                          -1878.0976
+    Akaike Information Criterion             3768.1953
+    Schwarz Criterion                        3800.4731
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    Threshold1              -3.8071             0.1898   -20.0536      0.0000
+    Threshold2              -1.7601             0.1703   -10.3375      0.0000
+    Threshold3              -0.4221             0.1636    -2.5794      0.0099
+    SQRTWEEK                -0.5366             0.1108    -4.8426      0.0000
+    DRUG                    -0.0006             0.1883    -0.0032      0.9974
+    WSQRTxDRUG              -0.7509             0.1277    -5.8816      0.0000
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    Threshold1              -3.8071             0.0222     0.0153      0.0322
+    Threshold2              -1.7601             0.1720     0.1232      0.2402
+    Threshold3              -0.4221             0.6557     0.4758      0.9036
+    SQRTWEEK                -0.5366             0.5847     0.4706      0.7266
+    DRUG                    -0.0006             0.9994     0.6909      1.4456
+    WSQRTxDRUG              -0.7509             0.4719     0.3675      0.6061
+    
+
+
+
+     o==========================================o
+     | Optimization Method: Adaptive Quadrature |
+     o==========================================o
+    
+    Number of quadrature points =              10
+    Number of free parameters =                 9
+    Number of iterations used =                 7
+    
+    -2lnL (deviance statistic) =       3325.49386
+    Akaike Information Criterion       3343.49386
+    Schwarz Criterion                  3391.91055
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    Threshold1              -7.3285             0.4727   -15.5048      0.0000
+    Threshold2              -3.4237             0.3864    -8.8605      0.0000
+    Threshold3              -0.8156             0.3519    -2.3176      0.0205
+    SQRTWEEK                -0.8845             0.2186    -4.0459      0.0001
+    DRUG                     0.0557             0.3916     0.1422      0.8869
+    WSQRTxDRUG              -1.6957             0.2528    -6.7081      0.0000
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    Threshold1              -7.3285             0.0007     0.0003      0.0017
+    Threshold2              -3.4237             0.0326     0.0153      0.0695
+    Threshold3              -0.8156             0.4424     0.2219      0.8818
+    SQRTWEEK                -0.8845             0.4129     0.2690      0.6338
+    DRUG                     0.0557             1.0573     0.4908      2.2776
+    WSQRTxDRUG              -1.6957             0.1835     0.1118      0.3011
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               7.0210         1.3199      5.3193    0.0000
+    SQRTWEEK/intercept               -1.5194         0.5325     -2.8534    0.0043
+    SQRTWEEK/SQRTWEEK                 2.0220         0.4183      4.8342    0.0000
+
+
+   Level 2 covariance matrix
+
+
+                     intercept       SQRTWEEK
+
+   intercept          7.021010
+   SQRTWEEK          -1.519440       2.022035
+
+
+   Level 2 correlation matrix
+
+
+                     intercept       SQRTWEEK
+
+   intercept          1.000000
+   SQRTWEEK          -0.403264       1.000000
+  Pop_Ave_Ordinal NZP, NNP:            0           0
+ BETA_PopAve:       4.6190      0.8661      0.1345      0.8224
+ STD ERROR:         0.3513      0.1696      0.3104      0.1557
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    Threshold1              -4.6190             0.3513   -13.1466      0.0000
+    Threshold2              -2.4095             0.2949    -8.1716      0.0000
+    Threshold3              -1.0504             0.2905    -3.6160      0.0003
+    SQRTWEEK                -0.8661             0.1696    -5.1054      0.0000
+    DRUG                    -0.1345             0.3104    -0.4333      0.6648
+    WSQRTxDRUG              -0.8224             0.1557    -5.2829      0.0000
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    Threshold1              -4.6190             0.0099     0.0050      0.0196
+    Threshold2              -2.4095             0.0899     0.0504      0.1602
+    Threshold3              -1.0504             0.3498     0.1980      0.6182
+    SQRTWEEK                -0.8661             0.4206     0.3016      0.5865
+    DRUG                    -0.1345             0.8741     0.4757      1.6063
+    WSQRTxDRUG              -0.8224             0.4394     0.3238      0.5961
+
+
+
+     o================================o
+     | SuperMix used 2.25 seconds CPU |
+     o================================o

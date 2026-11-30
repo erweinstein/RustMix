@@ -1,0 +1,18 @@
+Model=Continuous;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No;
+Link=identity;
+Distribution=nor;
+Varnames=  VARSTR99 VARPSU99 PERWT99F TOTEXP99 RACE SEX INSCOV RPOVC991 RPOVC992 RPOVC993 RPOVC994 RPOVC995 intercept;
+Title1=3-level model for MEPS data;
+DataFile=meps2.dat;
+Level2ID= VARPSU99;
+Level3ID= VARSTR99;
+Dependent= TOTEXP99;
+Predictors= intercept RACE SEX INSCOV;
+L1Random= intercept;
+L2Random= intercept;
+L3Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;
+Cov3PatType=Correlated;
+AutoCor=None;

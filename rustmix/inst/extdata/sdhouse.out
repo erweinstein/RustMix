@@ -1,0 +1,378 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H06:18                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file sdhouse.inp
+    
+ Model=Nominal;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=NADAP NQuadPTS=25 RefCat=first;
+ Link=logistic;
+ Varnames=  ID HOUSING SECTION8 TIME1 TIME2 TIME3 SECT8T1 SECT8T2 SECT8T3 NOSECT8 TIME SEC8TIME intercept;
+ Title1=San Diego Homeless Project - Housing outcome over time;
+ Title2=random intercept model - Section 8 & Time effects;
+ DataFile=sdhouse.dat;
+ Level2ID= ID;
+ Dependent= HOUSING;
+ Categories= 0 1 2;
+ Crosstab= SECTION8;
+ Dependent_Miss=999;
+ Global_Miss=999;
+ Predictors= intercept SECTION8 TIME1 TIME2 TIME3 SECT8T1 SECT8T2 SECT8T3;
+ L2Random= intercept;
+ FixPatType=User-Defined;
+ FixPat= 1 2 3 4 5 6 7 8 9 10 11 12 13 14 14 16;
+ Cov2PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o========================================================o
+ | San Diego Homeless Project - Housing outcome over time |
+ | random intercept model - Section 8 & Time effects      |
+ o========================================================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Multinomial
+    Link Function                            = Logistic
+    Number of Level-2 Units                    361
+    Number of Level-1 Units                    1289
+    Number of Level-1 Units per Level-2 Unit = 
+      4     4     4     4     4     4     4     4     4     1     3     4      
+      3     4     4     1     4     4     4     4     4     4     4     4      
+      4     4     3     4     4     1     4     2     1     4     4     4      
+      3     3     4     4     4     4     4     4     4     4     4     4      
+      4     1     4     1     3     4     4     3     4     4     4     4      
+      4     4     1     4     3     3     4     3     4     4     4     4      
+      3     4     4     3     4     4     4     4     4     4     4     4      
+      4     4     3     4     4     4     1     1     4     4     4     4      
+      2     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     1     4     4     4     4     1     4     4     3     4      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      3     3     3     4     4     4     4     4     4     4     4     4      
+      2     3     4     4     4     4     4     4     4     2     2     3      
+      4     4     4     4     4     4     3     4     4     4     4     4      
+      4     4     4     3     4     4     3     4     4     3     3     4      
+      4     4     3     4     4     4     4     4     3     4     4     4      
+      2     2     4     4     4     4     4     4     4     4     4     4      
+      4     4     1     3     2     4     4     4     4     4     4     4      
+      4     4     4     1     4     3     2     3     2     4     4     3      
+      4     3     4     4     4     4     4     3     3     3     3     3      
+      4     4     4     4     4     4     4     4     1     4     4     4      
+      3     4     4     4     4     4     1     4     4     4     4     4      
+      4     4     4     3     4     4     4     4     4     4     3     4      
+      4     3     4     4     4     4     3     4     1     4     1     2      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      1     4     4     4     4     4     4     4     4     4     3     3      
+      4     4     4     4     4     2     4     4     4     4     1     3      
+      4     4     4     2     2     4     1     4     2     3     1     4      
+      4     4     4     1     2     4     1     4     4     4     3     4      
+      4     4     2     3     4     4     3     2     4     4     4     2      
+      4                                                                        
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    HOUSING1              0.0000      1.0000      0.3755      0.4844
+    HOUSING2              0.0000      1.0000      0.3964      0.4893
+    HOUSING3              0.0000      1.0000      0.2281      0.4198
+    intercept             1.0000      1.0000      1.0000      0.0000
+    SECTION8              0.0000      1.0000      0.5097      0.5001
+    TIME1                 0.0000      1.0000      0.2498      0.4331
+    TIME2                 0.0000      1.0000      0.2351      0.4242
+    TIME3                 0.0000      1.0000      0.2351      0.4242
+    SECT8T1               0.0000      1.0000      0.1249      0.3307
+    SECT8T2               0.0000      1.0000      0.1218      0.3272
+    SECT8T3               0.0000      1.0000      0.1226      0.3281
+     
+
+ Two-way table of Response Variable by SECTION8
+ ----------------------------------------------
+      Y-Category    X-Category     Frequency
+      ----------    ----------     ---------
+               0          0.00           161
+               0          1.00           133
+               1          0.00           305
+               1          1.00           179
+               2          0.00           166
+               2          1.00           345
+
+                        Total:          1289
+
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square              2357.8415        1273         1.8522
+    Pearson Chi-square                       2583.7078        1273         2.0296
+    Log Likelihood                          -1178.9208
+    Akaike Information Criterion             2389.8415
+    Schwarz Criterion                        2472.4275
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+
+    Response Code  1 vs Code   0
+    ----------------------------
+    intercept               -0.4943             0.1625    -3.0424      0.0023
+    SECTION8                 0.4298             0.2285     1.8804      0.0600
+    TIME1                    1.7729             0.2655     6.6786      0.0000
+    TIME2                    2.0972             0.2906     7.2161      0.0000
+    TIME3                    1.7934             0.3116     5.7561      0.0000
+    SECT8T1                 -0.8520             0.3831    -2.2237      0.0262
+    SECT8T2                 -1.5981             0.4208    -3.7979      0.0001
+    SECT8T3                 -1.0899             0.4509    -2.4173      0.0156
+
+    Response Code  2 vs Code   0
+    ----------------------------
+    intercept               -1.6605             0.2502    -6.6370      0.0000
+    SECTION8                 0.5367             0.3370     1.5928      0.1112
+    TIME1                    2.1468             0.3334     6.4392      0.0000
+    TIME2                    2.6026             0.3470     7.5006      0.0000
+    TIME3                    2.8809             0.3668     7.8547      0.0000
+    SECT8T1                  0.6003             0.4279     1.4030      0.1606
+    SECT8T2                  0.6003             0.4279     1.4030      0.1606
+    SECT8T3                 -0.0669             0.4978    -0.1344      0.8931
+
+
+         Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+
+    Response Code  1 vs Code   0
+    ----------------------------
+    intercept               -0.4943             0.6100     0.4436      0.8387
+    SECTION8                 0.4298             1.5369     0.9820      2.4053
+    TIME1                    1.7729             5.8879     3.4994      9.9067
+    TIME2                    2.0972             8.1435     4.6070     14.3948
+    TIME3                    1.7934             6.0101     3.2634     11.0688
+    SECT8T1                 -0.8520             0.4266     0.2013      0.9039
+    SECT8T2                 -1.5981             0.2023     0.0887      0.4615
+    SECT8T3                 -1.0899             0.3362     0.1389      0.8137
+
+    Response Code  2 vs Code   0
+    ----------------------------
+    intercept               -1.6605             0.1900     0.1164      0.3103
+    SECTION8                 0.5367             1.7104     0.8836      3.3107
+    TIME1                    2.1468             8.5577     4.4521     16.4496
+    TIME2                    2.6026            13.4983     6.8379     26.6462
+    TIME3                    2.8809            17.8307     8.6889     36.5910
+    SECT8T1                  0.6003             1.8227     0.7879      4.2163
+    SECT8T2                  0.6003             1.8227     0.7879      4.2163
+    SECT8T3                 -0.0669             0.9353     0.3525      2.4812
+    
+
+
+
+     o==============================================o
+     | Optimization Method: Non-Adaptive Quadrature |
+     o==============================================o
+    
+    Number of quadrature points =              25
+    Number of free parameters =                18
+    Number of iterations used =                 7
+    
+    -2lnL (deviance statistic) =       2187.29829
+    Akaike Information Criterion       2225.29829
+    Schwarz Criterion                  2323.36911
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+
+    Response Code  1 vs Code   0
+    ----------------------------
+    intercept               -0.6174             0.2305    -2.6790      0.0074
+    SECTION8                 0.6439             0.3244     1.9850      0.0471
+    TIME1                    2.5408             0.3497     7.2667      0.0000
+    TIME2                    2.9527             0.3804     7.7627      0.0000
+    TIME3                    2.5501             0.3975     6.4152      0.0000
+    SECT8T1                 -0.8461             0.4682    -1.8073      0.0707
+    SECT8T2                 -1.7762             0.5116    -3.4720      0.0005
+    SECT8T3                 -1.1448             0.5400    -2.1201      0.0340
+
+    Response Code  2 vs Code   0
+    ----------------------------
+    intercept               -2.5956             0.3821    -6.7936      0.0000
+    SECTION8                 0.8149             0.4916     1.6576      0.0974
+    TIME1                    3.2024             0.4399     7.2794      0.0000
+    TIME2                    3.8612             0.4618     8.3622      0.0000
+    TIME3                    4.2692             0.4916     8.6840      0.0000
+    SECT8T1                  1.2289             0.5605     2.1925      0.0283
+    SECT8T2                  1.2289             0.5605     2.1925      0.0283
+    SECT8T3                  0.2307             0.6414     0.3596      0.7191
+
+
+         Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+
+    Response Code  1 vs Code   0
+    ----------------------------
+    intercept               -0.6174             0.5393     0.3433      0.8473
+    SECTION8                 0.6439             1.9039     1.0081      3.5955
+    TIME1                    2.5408            12.6899     6.3948     25.1817
+    TIME2                    2.9527            19.1583     9.0902     40.3775
+    TIME3                    2.5501            12.8087     5.8767     27.9174
+    SECT8T1                 -0.8461             0.4291     0.1714      1.0741
+    SECT8T2                 -1.7762             0.1693     0.0621      0.4614
+    SECT8T3                 -1.1448             0.3183     0.1105      0.9172
+
+    Response Code  2 vs Code   0
+    ----------------------------
+    intercept               -2.5956             0.0746     0.0353      0.1577
+    SECTION8                 0.8149             2.2589     0.8619      5.9206
+    TIME1                    3.2024            24.5919    10.3829     58.2462
+    TIME2                    3.8612            47.5245    19.2250    117.4812
+    TIME3                    4.2692            71.4638    27.2655    187.3088
+    SECT8T1                  1.2289             3.4173     1.1392     10.2512
+    SECT8T2                  1.2289             3.4173     1.1392     10.2512
+    SECT8T3                  0.2307             1.2594     0.3583      4.4275
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept1/intercept1             2.5728         0.6682      3.8504    0.0001
+    intercept2/intercept1             2.7507         0.7369      3.7329    0.0002
+    intercept2/intercept2             5.7093         1.1140      5.1253    0.0000
+
+
+   Level 2 covariance matrix
+
+
+                    intercept1     intercept2
+
+   intercept1         2.572832
+   intercept2         2.750708       5.709336
+
+
+   Level 2 correlation matrix
+
+
+                    intercept1     intercept2
+
+   intercept1         1.000000
+   intercept2         0.717705       1.000000
+
+
+
+ Calculation of intracluster correlation (01)
+ --------------------------------------------
+ residualvariance = pi*pi / 3 (assumed)
+ cluster  variance =     2.5728
+
+ intracluster correlation =     2.5728 / (    2.5728 + (pi*pi/3)) = 0.439
+
+
+
+ Calculation of intracluster correlation (02)
+ --------------------------------------------
+ residualvariance = pi*pi / 3 (assumed)
+ cluster  variance =     5.7093
+
+ intracluster correlation =     5.7093 / (    5.7093 + (pi*pi/3)) = 0.634
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+
+    Response Code  1 vs Code   0
+    ----------------------------
+    intercept               -0.5393             0.2174    -2.4809      0.0131
+    SECTION8                 0.4216             0.2515     1.6766      0.0936
+    TIME1                    1.7079             0.2818     6.0603      0.0000
+    TIME2                    1.9805             0.3235     6.1213      0.0000
+    TIME3                    1.5395             0.3873     3.9745      0.0001
+    SECT8T1                 -1.0222             0.4596    -2.2242      0.0261
+    SECT8T2                 -1.9974             0.6061    -3.2957      0.0010
+    SECT8T3                 -1.1584             0.5555    -2.0853      0.0370
+
+    Response Code  2 vs Code   0
+    ----------------------------
+    intercept               -1.8885             0.5303    -3.5610      0.0004
+    SECTION8                 0.4948             0.3456     1.4318      0.1522
+    TIME1                    2.0264             0.3217     6.2999      0.0000
+    TIME2                    2.4923             0.3355     7.4277      0.0000
+    TIME3                    2.7994             0.4744     5.9011      0.0000
+    SECT8T1                  0.9071             0.5425     1.6719      0.0946
+    SECT8T2                  0.8281             0.4193     1.9748      0.0483
+    SECT8T3                  0.1683             0.4203     0.4004      0.6889
+
+
+         Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+
+    Response Code  1 vs Code   0
+    ----------------------------
+    intercept               -0.5393             0.5832     0.3808      0.8929
+    SECTION8                 0.4216             1.5245     0.9312      2.4957
+    TIME1                    1.7079             5.5176     3.1758      9.5861
+    TIME2                    1.9805             7.2462     3.8433     13.6618
+    TIME3                    1.5395             4.6623     2.1821      9.9613
+    SECT8T1                 -1.0222             0.3598     0.1462      0.8857
+    SECT8T2                 -1.9974             0.1357     0.0414      0.4451
+    SECT8T3                 -1.1584             0.3140     0.1057      0.9328
+
+    Response Code  2 vs Code   0
+    ----------------------------
+    intercept               -1.8885             0.1513     0.0535      0.4278
+    SECTION8                 0.4948             1.6402     0.8331      3.2293
+    TIME1                    2.0264             7.5866     4.0388     14.2510
+    TIME2                    2.4923            12.0887     6.2628     23.3342
+    TIME3                    2.7994            16.4347     6.4857     41.6454
+    SECT8T1                  0.9071             2.4770     0.8553      7.1737
+    SECT8T2                  0.8281             2.2890     1.0062      5.2071
+    SECT8T3                  0.1683             1.1833     0.5191      2.6970
+
+
+
+     o================================o
+     | SuperMix used 6.87 seconds CPU |
+     o================================o

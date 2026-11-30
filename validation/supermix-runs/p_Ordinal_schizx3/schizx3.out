@@ -1,0 +1,252 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H06:31                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file schizx3.inp
+    
+ Model=Ordinal;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means ModelTerms=subtract Method=ADAP NQuadPTS=20;
+ Link=probit;
+ ThRandom2=no;
+ Varnames=  Patient Imps79 Imps79D Imps79O TxDrug Week SqrtWeek 'Tx*SWeek' intercept;
+ Title1=NIMH Schiz Data - 7 timepoints;
+ Title2=IMPS79 (ordinal) across SQRT week - 2 random effects;
+ DataFile=schizx3.dat;
+ Level2ID= Patient;
+ Dependent= Imps79O;
+ Categories= 1 2 3 4;
+ Crosstab= SqrtWeek;
+ Dependent_Miss=-9;
+ Global_Miss=-9;
+ Predictors= TxDrug SqrtWeek 'Tx*SWeek';
+ L2Random= intercept SqrtWeek;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o======================================================o
+ | NIMH Schiz Data - 7 timepoints                       |
+ | IMPS79 (ordinal) across SQRT week - 2 random effects |
+ o======================================================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Multinomial
+    Link Function                            = Cumulative Probit
+    Number of Level-2 Units                    437
+    Number of Level-1 Units                    1603
+    Number of Level-1 Units per Level-2 Unit = 
+      4     4     3     4     4     4     4     4     4     3     4     4      
+      4     2     3     4     3     4     3     4     4     4     3     3      
+      2     4     4     4     4     4     3     4     4     4     4     4      
+      4     4     4     4     2     3     4     3     4     4     4     3      
+      4     4     2     2     4     5     4     2     4     4     3     4      
+      4     3     2     3     4     4     4     4     4     4     2     4      
+      4     4     5     4     4     2     2     4     2     4     4     3      
+      3     4     4     4     4     4     4     4     4     3     3     4      
+      2     3     4     4     4     2     5     3     4     4     2     4      
+      4     4     2     4     4     4     4     4     4     4     4     4      
+      5     2     4     3     4     4     2     2     4     4     4     4      
+      4     2     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     2     4     4     2     4     4     4     3     4      
+      2     4     4     3     2     3     4     4     3     3     4     3      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     2     3     3     5     4     3     4     4     3     2      
+      4     4     4     4     4     3     3     4     4     4     4     4      
+      4     4     4     4     4     4     4     4     4     4     3     4      
+      4     4     4     4     4     2     3     4     4     4     2     4      
+      4     4     4     3     4     4     4     4     4     4     4     4      
+      3     4     4     3     4     4     2     4     4     4     4     2      
+      4     4     4     2     4     4     4     3     3     4     3     4      
+      2     4     4     4     3     3     4     4     4     4     3     3      
+      4     3     4     4     4     4     4     3     4     4     4     4      
+      4     3     3     4     2     4     4     4     4     4     4     4      
+      4     3     4     4     3     3     4     2     4     3     3     3      
+      4     4     4     4     4     4     4     3     2     3     4     4      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     4     4     4     4     4     4     4     4     2      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     2     4     4     4     4     3     4     4     4      
+      4     3     4     4     4     4     4     4     3     3     3     4      
+      4     4     4     4     2     3     4     2     4     2     2     4      
+      4     3     4     4     4     2     4     4     4     4     3     4      
+      4     4     4     4     4     4     4     4     4     4     4     4      
+      4     4     4     4     4     3     4     4     4     4     2     4      
+      4     4     4     4     4                                                
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    Imps79O1              0.0000      1.0000      0.1185      0.3233
+    Imps79O2              0.0000      1.0000      0.2957      0.4565
+    Imps79O3              0.0000      1.0000      0.2570      0.4371
+    Imps79O4              0.0000      1.0000      0.3288      0.4699
+    TxDrug                0.0000      1.0000      0.7642      0.4246
+    SqrtWeek              0.0000      2.4495      1.2204      0.8965
+    Tx*SWeek              0.0000      2.4495      0.9442      0.9454
+     
+
+ Two-way table of Response Variable by SqrtWeek
+ ----------------------------------------------
+      Y-Category    X-Category     Frequency
+      ----------    ----------     ---------
+               1          0.00             1
+               1          1.00            23
+               1          1.41             3
+               1          1.73            54
+               1          2.00             5
+               1          2.24             3
+               1          2.45           101
+               2          0.00            54
+               2          1.00           135
+               2          1.41             4
+               2          1.73           132
+               2          2.00             3
+               2          2.24             4
+               2          2.45           142
+               3          0.00           122
+               3          1.00           124
+               3          1.41             2
+               3          1.73           113
+               3          2.00             2
+               3          2.24             0
+               3          2.45            49
+               4          0.00           257
+               4          1.00           144
+               4          1.41             5
+               4          1.73            75
+               4          2.00             1
+               4          2.24             2
+               4          2.45            43
+
+                        Total:          1603
+
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square              3745.8408        1597         2.3455
+    Pearson Chi-square                       4442.2288        1597         2.7816
+    Log Likelihood                          -1872.9204
+    Akaike Information Criterion             3757.8407
+    Schwarz Criterion                        3790.1185
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    Threshold1              -2.2801             0.1109   -20.5569      0.0000
+    Threshold2              -1.0865             0.1017   -10.6787      0.0000
+    Threshold3              -0.2878             0.0993    -2.8975      0.0038
+    TxDrug                  -0.0308             0.1136    -0.2716      0.7860
+    SqrtWeek                -0.3426             0.0658    -5.2069      0.0000
+    Tx*SWeek                -0.4202             0.0752    -5.5885      0.0000
+    
+
+
+
+     o==========================================o
+     | Optimization Method: Adaptive Quadrature |
+     o==========================================o
+    
+    Number of quadrature points =              20
+    Number of free parameters =                 9
+    Number of iterations used =                 8
+    
+    -2lnL (deviance statistic) =       3327.04812
+    Akaike Information Criterion       3345.04812
+    Schwarz Criterion                  3393.46481
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    Threshold1              -4.1021             0.2543   -16.1289      0.0000
+    Threshold2              -1.9226             0.2127    -9.0376      0.0000
+    Threshold3              -0.4579             0.1964    -2.3312      0.0197
+    TxDrug                   0.0325             0.2190     0.1482      0.8822
+    SqrtWeek                -0.5061             0.1214    -4.1676      0.0000
+    Tx*SWeek                -0.9429             0.1401    -6.7313      0.0000
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               2.1742         0.4031      5.3936    0.0000
+    SqrtWeek/intercept               -0.4538         0.1645     -2.7579    0.0058
+    SqrtWeek/SqrtWeek                 0.6205         0.1288      4.8165    0.0000
+
+
+   Level 2 covariance matrix
+
+
+                     intercept       SqrtWeek
+
+   intercept          2.174237
+   SqrtWeek          -0.453767       0.620489
+
+
+   Level 2 correlation matrix
+
+
+                     intercept       SqrtWeek
+
+   intercept          1.000000
+   SqrtWeek          -0.390672       1.000000
+  Pop_Ave_Ordinal NZP, NNP:            0           0
+ BETA_PopAve:       2.3822      0.0243      0.3896      0.4571
+ STD ERROR:         0.1489      0.1295      0.0762      0.0703
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    Threshold1              -2.3822             0.1489   -16.0028      0.0000
+    Threshold2              -1.2042             0.1286    -9.3603      0.0000
+    Threshold3              -0.4071             0.1270    -3.2057      0.0013
+    TxDrug                  -0.0243             0.1295    -0.1873      0.8514
+    SqrtWeek                -0.3896             0.0762    -5.1099      0.0000
+    Tx*SWeek                -0.4571             0.0703    -6.5005      0.0000
+
+
+
+     o================================o
+     | SuperMix used 3.60 seconds CPU |
+     o================================o

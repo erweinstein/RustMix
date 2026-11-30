@@ -1,0 +1,15 @@
+Model=Ordinal;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=No ModelTerms=subtract Method=NADAP NQuadPTS=25;
+Link=logistic;
+ThRandom2=no;
+Varnames=  School Class THKSord THKSbin Intrcpt PreTHKS CC TV 'CC*TV' intercept;
+Title1=TVSFP Ordinal;
+Title2=Students in Schools;
+DataFile=TVOS.dat;
+Level2ID= School;
+Dependent= THKSord;
+Categories= 1 2 3 4;
+Predictors= PreTHKS CC TV 'CC*TV';
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;

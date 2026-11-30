@@ -1,0 +1,18 @@
+Model=Nominal;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=NADAP NQuadPTS=25 RefCat=first;
+Link=logistic;
+Varnames=  ID HOUSING SECTION8 TIME1 TIME2 TIME3 SECT8T1 SECT8T2 SECT8T3 NOSECT8 TIME SEC8TIME intercept;
+Title1=San Diego Homeless Project - Housing outcome over time;
+Title2=random intercept model - Section 8 & Time effects;
+DataFile=C:\SuperMixEn Examples\Primer\Nominal\sdhouse.dat;
+Level2ID= ID;
+Dependent= HOUSING;
+Categories= 0 1 2;
+Crosstab= SECTION8;
+Dependent_Miss=999;
+Global_Miss=999;
+Predictors= intercept SECTION8 TIME1 TIME2 TIME3 SECT8T1 SECT8T2 SECT8T3;
+L2Random= intercept;
+FixPatType=User-Defined;
+FixPat= 1 2 3 4 5 6 7 8 9 10 11 12 13 14 14 16;
+Cov2PatType=Correlated;
