@@ -251,7 +251,7 @@ smx_fit <- function(spec, data = attr(spec, "data"), threads = 1L, trace = FALSE
   theta <- drop(pm$A %*% free + pm$b)
   Vf <- .safe_inv(-cur$hess); V <- pm$A %*% Vf %*% t(pm$A)
   structure(list(spec = spec, family = fam, link = .link_code(spec), design = ds, channels = ch, theta = theta,
-    vcov = V, se = sqrt(pmax(diag(V), 0)), ll = cur$ll, ll_units = cur$ll_units, nfree = ncol(pm$A), iter = iter,
+    vcov = V, vcov_free = Vf, se = sqrt(pmax(diag(V), 0)), ll = cur$ll, ll_units = cur$ll_units, nfree = ncol(pm$A), iter = iter,
     fnames = ch$fnames, rnames = rnames, nf = nf, Q = Q, J = J, ptr = ptr, run = run, nq = nq, method = method,
     eb_mean = matrix(cur$mu, Q), eb_cov = matrix(cur$cov, Q * Q), fixed0 = fixed0, history = do.call(rbind, hist),
     unit_ids = ds$id2[ptr[-1]], pattern = pm, quad = g, alpha = alpha), class = "smx_fit")

@@ -29,3 +29,14 @@ test_that("autocorrelated errors (stationary AR(1) and MA(1)) match SuperMix 2.1
   expect_equal(unname(round(f$theta, 3)), round(c(22.44610, -2.34082, 1.94367, -0.02587, 8.71195, -0.62977, 1.70639, 13.62226, -0.20435), 3))
   expect_equal(unname(round(f$se, 3)), round(c(0.78994, 0.30597, 1.06348, 0.41192, 3.53613, 1.03414, 0.50448, 1.35024, 0.08040), 3))
 })
+
+test_that("results files have SuperMix's layout and values (NIMH ordinal model)", {
+  sp <- read_inp(ex("SCHIZX1.inp")); fit <- smx_fit(sp, read_dat(sp, ex("SCHIZX1.dat")))
+  stem <- file.path(tempdir(), "SCHIZX1"); smx_write_results(fit, stem)
+  for (x in c(".est", ".ba2", "_params.acm")) {
+    a <- readChar(paste0(stem, x), 1e7, useBytes = TRUE); b <- readChar(ex(paste0("SCHIZX1", x)), 1e7, useBytes = TRUE)
+    expect_identical(gsub("[0-9]", "9", a), gsub("[0-9]", "9", b))   # same layout, CR-LF included
+    num <- function(s) as.numeric(regmatches(s, gregexpr("-?[0-9]+\\.[0-9]+(E[-+][0-9]+)?", s))[[1]])
+    expect_lt(max(abs(num(a) - num(b)) / pmax(abs(num(b)), 1e-3)), 2e-4)   # SuperMix stops a little earlier
+  }
+})
