@@ -160,7 +160,10 @@ smx_design <- function(spec, data) {
 smx_fit <- function(spec, data = attr(spec, "data"), threads = 1L, trace = FALSE) {
   if (!.rs_ok()) stop("rustmix was installed without its Rust core, which model fitting needs")
   if (is.null(data)) data <- read_dat(spec)
-  if (spec$model == "continuous") return(smx_fit_linear(spec, data, threads = threads, trace = trace))
+  if (spec$model == "continuous") {
+    if (!is.null(spec$autocor) && spec$autocor != "none") return(smx_fit_linear_ar(spec, data, trace = trace))
+    return(smx_fit_linear(spec, data, threads = threads, trace = trace))
+  }
   if (length(spec$level3id)) stop("three-level models for categorical outcomes are not implemented yet")
   fam <- .family_of(spec); ds <- smx_design(spec, data)
   if (fam == "nbin" && .or(spec$dispersion, 1) <= 0) fam <- "poisson"

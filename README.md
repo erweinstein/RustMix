@@ -29,7 +29,10 @@ difference.
   - Estimates, standard errors and deviances match SuperMix 2.1 on the Manual's and Primer's examples.
 - **Continuous outcomes** (two- and three-level linear mixed models by Fisher scoring): −2lnL matches SuperMix
   on the Reisby, TVSFP, NESARC, Vonesh and MEPS examples.
-- **Next:** autocorrelated errors, three-level categorical models, SuperMix-style output and results files,
+- **Autocorrelated level-1 errors** in two-level continuous models (stationary AR(1), MA(1), ARMA(1,1),
+  non-stationary AR(1), Toeplitz): AR(1) and MA(1) match SuperMix 2.1 exactly; SuperMix's non-stationary AR(1)
+  likelihood isn't reproduced yet (see the analysis, section 5).
+- **Next:** three-level categorical models, SuperMix-style output and results files,
   population-average estimates, the Rust version of the linear engine (MEPS takes about 2 minutes in R), then
   the app.
 

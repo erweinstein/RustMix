@@ -125,8 +125,13 @@ read_mum <- function(path, data = NULL) {
   if (model == "continuous") {
     sp$autocor <- c("none", "fixed", "all")[gi(cfg, "AutoCor", 0L) + 1L]
     if (sp$autocor != "none") {
-      sp$errorform <- c("ar1", "ma1", "arma11", "ns_ar1", "ns_ma1", "general")[gi(cfg, "ErrorForm", 0L) + 1L]
+      # the setup window's Error Form list (Manual Table 2.8a): stationary AR1, non-stationary AR1,
+      # stationary MA1, stationary ARMA(1,1), general autocorrelation; the engine's keywords are AR1,
+      # NSAR1, MA1, ARMA11 and GENERAL
+      sp$errorform <- c("ar1", "nsar1", "ma1", "arma11", "general")[gi(cfg, "ErrorForm", 0L) + 1L]
       sp$timevar <- col(gi(v, "TimeCol"))
+      na <- max(1L, gi(cfg, "AutoTerms", 1L)); st <- .nums_blank0(g("StartingValues", "StartAuto", ""))
+      if (length(st) && any(st != 0)) sp$autostart <- st[seq_len(min(length(st), if (sp$errorform == "arma11") 2L else na))]
     }
   }
   tr <- "Transforms"; ntr <- gi(tr, "Number", 0L)
