@@ -4,12 +4,13 @@ These are the example files distributed for SuperMix 2.1 by Scientific Software 
 publicly available, with no login, from SSI's SuperMix Support & Examples page:
 https://vpg-ssi-support.atlassian.net/servicedesk/customer/portal/3/topic/be8b7113-7eb0-4b88-9385-539512804ef0/article/2949984
 
-The Manual and Primer from the same page are in `docs/supermix/`.
+The Manual, the Primer and Hedeker's lecture notes ("Additional material") from the same page are in
+`docs/supermix/`.
 
-- `manual/` comes from `SuperMix_all_examples_m.zip`. These are the examples in the SuperMix Manual (Hedeker,
+- `manual/` comes from `SuperMix_all_examples_m.zip` (`all_examples_m.zip` on SSI's page). These are the examples in the SuperMix Manual (Hedeker,
   Gibbons, du Toit & Patterson), arranged by chapter topic (Introduction, Continuous, Binary, Ordinal, Nominal,
   Count, Survival).
-- `primer/` comes from `SuperMix_all_examples-3.zip`. These are the examples in the SuperMix Primer.
+- `primer/` comes from `SuperMix_all_examples-3.zip` (`all_examples-3.zip` on SSI's page). These are the examples in the SuperMix Primer.
 
 Each folder holds the data as SuperMix spreadsheets (`.ss3`). Most also have Excel (`.xls`) or SPSS (`.sav`)
 copies. The model setups are the `.mum` files. Some examples also have the syntax (`.inp`), data (`.dat`) and
