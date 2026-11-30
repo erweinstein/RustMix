@@ -38,8 +38,10 @@ difference.
 | Folder | Contents |
 |---|---|
 | `rustmix/` | the R package (R code, Rust core in `src/rust`, tests) |
-| `docs/` | analysis of SuperMix |
-| `examples/` | SuperMix's example files from SSI's website (see `examples/README.md`) |
+| `docs/` | analysis of SuperMix; `docs/supermix/` holds SSI's SuperMix Manual and Primer |
+| `examples/` | SuperMix's example files from SSI's public support page (see `examples/README.md`) |
 | `validation/` | scripts that run SuperMix's engines under Wine and compare results, plus `supermix-runs/`, the reference results |
 
 SuperMix's programs, installers and license key are not in this repository.
+The Manual, the Primer and the example files are publicly available from SSI's SuperMix Support & Examples page:
+https://vpg-ssi-support.atlassian.net/servicedesk/customer/portal/3/topic/be8b7113-7eb0-4b88-9385-539512804ef0/article/2949984

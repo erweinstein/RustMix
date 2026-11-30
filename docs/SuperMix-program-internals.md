@@ -10,12 +10,14 @@ Last updated: November 30, 2026.
 |---|---|
 | `SuperMix21StudentSetup.exe` | SuperMix 2.1 student edition installer (2011) |
 | `SuperMix.zip` | `SuperMix.exe` (GUI, 32-bit, built Oct 2017), `SuperMixSetup.exe` (2011), and the computing engines `mixrega.exe` and `mixregb.exe` (64-bit Intel Fortran console programs, built Mar 2017). It also has a license key file; that file is never copied anywhere. |
-| SuperMix Manual (`SuperMix_Manual.pdf`, about 730 pages) | Chapter 2: the windows. Chapters 3–8: examples by outcome type. Chapter 9: the syntax. Chapter 10: the theory. |
+| SuperMix Manual (`SuperMix_Manual.pdf`, 737 pages) | Chapter 2: the windows. Chapters 3–8: examples by outcome type. Chapter 9: the syntax. Chapter 10: the theory. |
 | SuperMix Primer (`Supermix_Primer.pdf`) | Shorter examples. |
 | Hedeker's lecture notes | Eight lectures with SuperMix examples (binary, ordinal/nominal, count, survival, continuous), plus Lectures 7 and 10 with Stata code. |
 | Example sets | `SuperMix_all_examples_m.zip` (the Manual's examples) and `SuperMix_all_examples-3.zip` (the Primer's). Both are in `examples/` in the RustMix repository, with notes on where they came from. |
 
-The installers, the engines and the key stay out of the repositories. The two example sets and the outputs SuperMix's engines produce from them are included.
+The Manual, the Primer and the example files are all public, with no login, on SSI's SuperMix Support & Examples page (https://vpg-ssi-support.atlassian.net/servicedesk/customer/portal/3/topic/be8b7113-7eb0-4b88-9385-539512804ef0/article/2949984). The Manual and Primer are in the RustMix repository under `docs/supermix/`.
+
+The installers, the engines and the key stay out of the repositories. The Manual, the Primer, the two example sets and the outputs SuperMix's engines produce from them are included. Hedeker's lecture notes are not.
 
 ## 2. Components and batch runs
 
