@@ -150,11 +150,32 @@ All 2-level categorical examples are fitted with rustmix's Rust engine and compa
 
 ## 5. The continuous engine (mixregb)
 
-- Fisher scoring for normal linear mixed models (Browne & du Toit, 1992), with step-halving and Jennrich–Sampson bounds (Manual 10.1).
-- It handles 2- and 3-level models with level-1 random effects (heterogeneous level-1 variances by pattern) and patterned covariance matrices.
-- Models with autocorrelated errors (2-level only) use the older MIXREG code: EM iterations, then Fisher scoring. Their output is laid out differently (Manual 3.2.6).
-- Variance p-values are one-tailed here (Manual 3.2.6.2), but two-tailed in the categorical engine.
-- **Not re-implemented yet.** SuperMix's −2lnL for every continuous example is in `validation/supermix-runs`.
+- **Model:** a normal linear mixed model with 2 or 3 levels. For a level-3 unit,
+  V = Z₃Φ₃Z₃′ + blockdiag(Z₂Φ₂Z₂′) + diag(z₁′Φ₁z₁). `L1Random` gives level-1 random effects, i.e., heterogeneous level-1 variances by pattern.
+- **Estimation** is by maximum likelihood with Fisher scoring (Browne & du Toit, 1992; Manual 10.1). The fixed effects come by generalized least squares, and the variance parameters (the elements of Φ) by scoring steps with the expected information.
+- **Standard errors:**
+  - Fixed effects: (Σ X′V⁻¹X)⁻¹. These agree with lme4's ML fit to the last printed digit (Reisby: 0.79435, 0.31181, 1.06905, 0.41947).
+  - Variances: the inverse expected information.
+- **Statistics:** AIC = −2lnL + 2k. **The Schwarz criterion here uses the number of level-2 units** (Reisby: 2248.4465 − 2214.9292 = 8 ln 66). The categorical engine uses the number of level-1 records instead.
+- **Variance p-values** are two-sided normal (0.00041 for z = 3.53142), although Manual 3.2.6.2 says one-tailed.
+- **Starting values:**
+  - The fixed effects start at OLS. The printed starting SEs are OLS's.
+  - The variances' starting values and the "Log Likelihood" printed with them (−2454.2894 for Reisby, which isn't the marginal log-likelihood at those values, −1107.495) come from a preliminary iterative stage. **Still open.**
+- **Parameters the data can't separate:**
+  - A random slope for a level-2 variable (Reisby, ENDOG) is held at 0 with SE 0.
+  - An aliased predictor is fixed at 0.
+
+  rustmix does the same, using a sweep of the information matrix in parameter order.
+- **rustmix's checks:** −2lnL matches SuperMix exactly for these examples:
+  - TVSFP (2-level)
+  - NESARC
+  - Vonesh (with a level-2 variance fixed by pattern)
+  - Reisby (depress, depress1 and depress2, and REISBY1, 3 and 31)
+  - MEPS (3-level, 19,300 records)
+
+  On REISBY2 and REISBY4, rustmix's likelihood is higher by 0.007 and 0.0002, because SuperMix stops short.
+- **The `cbctot` setups:** SuperMix's own results are degenerate. The intercept is printed as 0, only 3 of the 5 predictors appear, the level-1 variance is negative and the SEs are in the thousands. **Still to be examined.**
+- **Autocorrelated errors** (2-level only) use the older MIXREG code: EM iterations, then Fisher scoring, with a different output layout (Manual 3.2.6). **Not re-implemented yet.**
 
 ## 6. Problems found in SuperMix 2.1
 
@@ -169,6 +190,6 @@ All 2-level categorical examples are fitted with rustmix's Rust engine and compa
 - The non-adaptive quadrature rule (4.3).
 - The exact population-average computation for binary, ordinal and nominal models (4.2).
 - The 3-level categorical models (nested adaptive quadrature: how SuperMix centres the level-2 nodes within each level-3 node).
-- The continuous engine: Fisher scoring details, the EM start, the AR models' output, and gamma and inverse-Gaussian outcomes (which engine; scale estimation, Manual Table 10.2).
+- The continuous engine's starting-value stage, the AR models, the `cbctot` setups, and gamma and inverse-Gaussian outcomes (which engine; scale estimation, Manual Table 10.2).
 - The `[Transforms]` tables in `.mum` files.
 - The scale options (`Scale=deviance/pearson`) for binomial and Poisson models.

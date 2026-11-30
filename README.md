@@ -27,8 +27,11 @@ difference.
   - Estimation is by adaptive Gauss-Hermite quadrature with exact Newton-Raphson steps, as SuperMix does it.
   - Design weights are supported.
   - Estimates, standard errors and deviances match SuperMix 2.1 on the Manual's and Primer's examples.
-- **Next:** continuous outcomes (SuperMix's Fisher-scoring engine, including autocorrelated errors),
-  three-level models, SuperMix-style output and results files, population-average estimates, then the app.
+- **Continuous outcomes** (two- and three-level linear mixed models by Fisher scoring): −2lnL matches SuperMix
+  on the Reisby, TVSFP, NESARC, Vonesh and MEPS examples.
+- **Next:** autocorrelated errors, three-level categorical models, SuperMix-style output and results files,
+  population-average estimates, the Rust version of the linear engine (MEPS takes about 2 minutes in R), then
+  the app.
 
 ## Layout
 
