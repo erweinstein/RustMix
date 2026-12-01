@@ -42,7 +42,11 @@ smx_fit_linear_ar <- function(spec, data, trace = FALSE) {
   form <- gsub("_", "", tolower(.or(spec$errorform, "ar1")))
   tv <- spec$timevar; if (!length(tv)) stop("TimeVar= is needed for autocorrelated errors")
   tt <- as.numeric(ds$data[[tv]]); tmin <- min(tt)
-  X <- ds$X; y <- ds$y; n <- length(y); p <- ncol(X); Z2 <- ds$Z2; q2 <- ncol(Z2); np2 <- q2 * (q2 + 1) / 2
+  # aliased fixed effects (a predictor that is a linear combination of earlier ones) are fixed at 0,
+  # as in the model without autocorrelation (linear.R)
+  X0 <- ds$X; qx <- qr(X0, tol = 1e-9); aliasedX <- if (qx$rank < ncol(X0)) sort(qx$pivot[(qx$rank + 1):ncol(X0)]) else integer()
+  keepX <- setdiff(seq_len(ncol(X0)), aliasedX)
+  X <- X0[, keepX, drop = FALSE]; y <- ds$y; n <- length(y); p <- ncol(X); Z2 <- ds$Z2; q2 <- ncol(Z2); np2 <- q2 * (q2 + 1) / 2
   units <- split(seq_len(n), .runs(ds$id2))
   na <- .ac_count(form, spec$autostart)
   a <- if (length(spec$autostart)) rep_len(spec$autostart, na) else rep(0.1, na)
@@ -87,6 +91,9 @@ smx_fit_linear_ar <- function(spec, data, trace = FALSE) {
   free <- if (estimate_ac) seq_len(nv) else seq_len(np2 + 1)
   ok_ac <- function(a) switch(form, ar1 = , nsar1 = abs(a[1]) < 0.999, ma1 = abs(a[1]) < 0.999, arma11 = all(abs(a) < 0.999), general = all(abs(a) < 0.999))
   conv <- as.numeric(.or(spec$options$converge, 1e-4)); maxit <- as.integer(.or(spec$options$maxiter, 100))
+  # SuperMix's Maxiter counts the engine's EM iterations, which come before Fisher scoring; with 0 EM
+  # iterations it still scores to convergence (the Manual's REISBY_AR2 setup has Maxiter=0)
+  if (maxit == 0L) maxit <- 100L
   cur <- gls(par); if (is.null(cur)) stop("the starting values give a covariance matrix that isn't positive definite")
   iter <- 0L
   repeat {
@@ -103,11 +110,13 @@ smx_fit_linear_ar <- function(spec, data, trace = FALSE) {
     if (trace) cat(sprintf("%3d  -2lnL %.6f  max change %.6g\n", iter, -2 * cur$ll, d))
     if (d < conv * 1e-2 || iter >= maxit) break
   }
-  Vb <- solve(cur$XVX); Vv <- matrix(0, nv, nv); Vv[free, free] <- solve(cur$info[free, free, drop = FALSE])
+  Vb <- matrix(0, ncol(X0), ncol(X0), dimnames = list(colnames(X0), colnames(X0))); Vb[keepX, keepX] <- solve(cur$XVX)
+  beta <- stats::setNames(numeric(ncol(X0)), colnames(X0)); beta[keepX] <- cur$beta
+  Vv <- matrix(0, nv, nv); Vv[free, free] <- solve(cur$info[free, free, drop = FALSE])
   vn <- c(paste0(.vech_names(colnames(Z2)), " (2)"), "Residual", paste0("AutoCor", seq_len(na)))
-  structure(list(spec = spec, family = "normal", design = ds, theta = c(cur$beta, par), se = c(sqrt(diag(Vb)), sqrt(pmax(diag(Vv), 0))),
-    aliased = list(fixed = integer(), variance = integer()), vcov_fixed = Vb, vcov_var = Vv, ll = cur$ll,
-    nfree = p + length(free), iter = iter, fnames = colnames(X), vnames = vn, rnames = character(), nf = p,
+  structure(list(spec = spec, family = "normal", design = ds, theta = c(beta, par), se = c(sqrt(diag(Vb)), sqrt(pmax(diag(Vv), 0))),
+    aliased = list(fixed = aliasedX, variance = integer()), vcov_fixed = Vb, vcov_var = Vv, ll = cur$ll,
+    nfree = p + length(free), iter = iter, fnames = colnames(X0), vnames = vn, rnames = character(), nf = ncol(X0),
     q = c(1L, q2, 0L), J = length(units), K = NA, n = n, levels = 2L, errorform = form, autocor = par[iac]),
     class = c("smx_fit_linear", "smx_fit"))
 }
