@@ -80,6 +80,20 @@ with sync_playwright() as p:
     st = run()
     check(abs(num(st) - 404.83040) < 2e-3, f"aspart2 NADAP with SuperMix's rule: -2lnL {num(st)} (SuperMix 404.83040)")
 
+    # nominal population-average estimates: integrated over the full covariance matrix, or SuperMix's rule
+    menu("Examples", "sdhouse.mum")
+    st = run()
+    pa = output().split("Population Average Estimates")[-1]
+    m = re.search(r"intercept\s+(-?[0-9.]+)\s+([0-9.]+)", pa)
+    check(m and abs(float(m.group(1)) + 0.501) < 0.005, f"sdhouse population-average intercept {m and m.group(1)} (about -0.501 over the full covariance matrix)")
+    pg.locator(".docs button", has_text="Model setup").click(); pg.wait_for_timeout(200)
+    pg.locator(".tab", has_text="Configuration").click(); pg.wait_for_timeout(200)
+    pg.locator("label.chk", has_text="Reproduce SuperMix 2.1").locator("input").check(); pg.wait_for_timeout(200)
+    st = run()
+    pa = output().split("Population Average Estimates")[-1]
+    m = re.search(r"intercept\s+(-?[0-9.]+)\s+([0-9.]+)", pa)
+    check(m and m.group(1) == "-0.5393" and m.group(2) == "0.2174", f"sdhouse population-average intercept with SuperMix's rule: {m and m.groups()} (SuperMix -0.5393, 0.2174)")
+
     # 3. files from disk: a syntax file with its .dat; a .mum with its spreadsheet
     ext = os.path.join(ROOT, "rustmix", "inst", "extdata")
     pg.set_input_files("#openfile", [os.path.join(ext, "aspart2.inp"), os.path.join(ext, "aspart2.dat")]); pg.wait_for_timeout(800)

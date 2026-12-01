@@ -40,8 +40,11 @@ difference.
   "Reproduce SuperMix 2.1's non-adaptive rule for counts"); see the analysis, 4.2.
 - **Three-level categorical models** (nested adaptive quadrature): binary and ordinal models match SuperMix 2.1;
   nominal models with the independent pattern fit SuperMix's shared-effect model (see the analysis, 4.4).
-- **Next:** SuperMix-style output and results files,
-  population-average estimates, the Rust version of the linear engine (MEPS takes about 2 minutes in R), then
+- **Population-average estimates** follow SuperMix 2.1's rule and match it on 157 of its 163 printed rows at
+  its own estimates (the rest differ by 1e-4 in one survival model); where SuperMix is wrong (Poisson SE, negative
+  binomial, nominal models with correlated effects) RustMix is correct and reproduces SuperMix with `compat`
+  (see the analysis, 4.2).
+- **Next:** SuperMix-style output and results files, the Rust version of the linear engine (MEPS takes about 2 minutes in R), then
   the app.
 
 ## Layout
