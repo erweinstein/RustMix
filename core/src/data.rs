@@ -284,6 +284,15 @@ pub fn read_any(name: &str, b: &[u8]) -> Result<Dataset, String> {
     if lower.ends_with(".ss3") {
         return read_ss3(b);
     }
+    if [".xlsx", ".xlsm", ".xlsb", ".xls", ".ods"].iter().any(|e| lower.ends_with(e)) {
+        return crate::formats::read_excel(name, b);
+    }
+    if lower.ends_with(".sav") || lower.ends_with(".zsav") {
+        return crate::formats::read_sav(b);
+    }
+    if lower.ends_with(".dta") {
+        return crate::formats::read_dta(b);
+    }
     let text: String = match std::str::from_utf8(b) {
         Ok(s) => s.to_string(),
         Err(_) => latin1(b),

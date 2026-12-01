@@ -343,3 +343,36 @@ fn three_level_continuous_eb() {
     let f = fit::fit(&sp, &d, 1).unwrap();
     assert!(f.eb_cov.iter().all(|v| *v > 0.0));
 }
+
+#[test]
+fn other_programs_data_files() {
+    // generated SPSS (uncompressed, bytecode, zlib), Stata (113-115, 117-119) and Excel files
+    let dir = root().join("core/tests/golden/formats");
+    for e in std::fs::read_dir(&dir).unwrap() {
+        let p = e.unwrap().path();
+        let name = p.file_name().unwrap().to_string_lossy().to_string();
+        let d = data::read_any(&name, &std::fs::read(&p).unwrap()).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(d.nrow(), 5, "{name}");
+        let col = |n: &str| d.col(n).unwrap_or_else(|| panic!("{name}: no {n}")).to_vec();
+        assert_eq!(col("id"), vec![1.0, 1.0, 2.0, 2.0, 3.0], "{name}");
+        let s = col("score");
+        assert!(s[1].is_nan() && s[0] == 2.5 && s[2] == -1.25 && s[3] == 1e6 && s[4] == 0.0, "{name}: {s:?}");
+        let g = d.names.iter().position(|n| n == "grp").unwrap();
+        assert_eq!(d.text[g].as_ref().unwrap(), &vec!["a", "b", "a", "", "c"], "{name}");
+        let n = d.col("n").or(d.col("cnt")).unwrap();
+        assert!(n[2].is_nan() && n[3] == 4.0, "{name}");
+        if name.ends_with("sav") {
+            // SPSS's user-missing code 9 is missing
+            let m = col("score_with_missing_code");
+            assert!(m[1].is_nan() && m[3].is_nan() && m[4] == 3.0, "{name}: {m:?}");
+        }
+    }
+    // an Excel 97 workbook from SuperMix's examples holds the same data as its spreadsheet
+    let x = root().join("examples/primer/Continuous/meps.xls");
+    let a = data::read_any("meps.xls", &std::fs::read(x).unwrap()).unwrap();
+    let b = data::read_any("meps.ss3", &std::fs::read(root().join("examples/primer/Continuous/meps.ss3")).unwrap()).unwrap();
+    assert_eq!(a.names, b.names);
+    for (u, v) in a.cols.iter().zip(&b.cols) {
+        assert!(u.iter().zip(v).all(|(p, q)| p == q || (p.is_nan() && q.is_nan()) || (p - q).abs() < 1e-9 * q.abs().max(1.0)));
+    }
+}

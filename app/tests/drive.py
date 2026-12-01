@@ -114,6 +114,13 @@ with sync_playwright() as p:
     pg.set_input_files("#openfile", [os.path.join(ROOT, "examples/primer/Ordinal/schizx2.mum"), os.path.join(ROOT, "examples/primer/Ordinal/SCHIZX1.ss3")]); pg.wait_for_timeout(1500)
     st = run(); check("Optimization Method" in output(), f"schizx2.mum + SCHIZX1.ss3 from disk ({st})")
 
+    # data files from other programs: Stata, SPSS and Excel (generated test files)
+    fmt = os.path.join(ROOT, "core", "tests", "golden", "formats")
+    for f, k in [("t_v15.dta", 5), ("t_zsav.zsav", 5), ("t.xlsx", 4)]:
+        pg.set_input_files("#openfile", [os.path.join(fmt, f)]); pg.wait_for_timeout(800)
+        st = pg.locator("[role=status]").inner_text()
+        check(f"{f}: 5 records, {k} variables" in st, f"{f} opens ({st})")
+
     # 4. a model built in the setup window: REISBY random intercept and trend (= REISBY1.mum)
     pg.set_input_files("#openfile", [os.path.join(ROOT, "examples/manual/Continuous/REISBY.ss3")]); pg.wait_for_timeout(800)
     pg.locator(".docs button", has_text="Model setup").click(); pg.wait_for_timeout(200)
