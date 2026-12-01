@@ -94,6 +94,19 @@ with sync_playwright() as p:
     m = re.search(r"intercept\s+(-?[0-9.]+)\s+([0-9.]+)", pa)
     check(m and m.group(1) == "-0.5393" and m.group(2) == "0.2174", f"sdhouse population-average intercept with SuperMix's rule: {m and m.groups()} (SuperMix -0.5393, 0.2174)")
 
+    # a linear transform built on the Linear Transforms tab (SCHIZX1: SQRTWEEK - WSQRTxDRUG)
+    menu("Examples", "SCHIZX1.mum")
+    pg.locator(".docs button", has_text="Model setup").click(); pg.wait_for_timeout(200)
+    pg.locator(".tab", has_text="Linear Transforms").click(); pg.wait_for_timeout(200)
+    pg.locator("button", has_text="Add a transform").click(); pg.wait_for_timeout(200)
+    for lab, v in [("SQRTWEEK, transform 1", "1"), ("WSQRTxDRUG, transform 1", "-1")]:
+        c = pg.locator(f'input[aria-label="{lab}"]'); c.fill(v); c.dispatch_event("change"); pg.wait_for_timeout(150)
+    st = run()
+    out = output()
+    est = {m.group(1): float(m.group(2)) for m in re.finditer(r"^\s+(SQRTWEEK|WSQRTxDRUG)\s+(-?[0-9.]+)", out.split("Estimated regression weights")[-1].split("Population Average")[0], re.M)}
+    m = re.search(r"Transform Estimate\s+(-?[0-9.]+)", out)
+    check("TESTING OF TRANSFORMS" in out and m and len(est) == 2 and abs(float(m.group(1)) - (est["SQRTWEEK"] - est["WSQRTxDRUG"])) < 2e-4, f"SCHIZX1 transform SQRTWEEK - WSQRTxDRUG = {m and m.group(1)} ({est})")
+
     # 3. files from disk: a syntax file with its .dat; a .mum with its spreadsheet
     ext = os.path.join(ROOT, "rustmix", "inst", "extdata")
     pg.set_input_files("#openfile", [os.path.join(ext, "aspart2.inp"), os.path.join(ext, "aspart2.dat")]); pg.wait_for_timeout(800)
@@ -104,6 +117,7 @@ with sync_playwright() as p:
     # 4. a model built in the setup window: REISBY random intercept and trend (= REISBY1.mum)
     pg.set_input_files("#openfile", [os.path.join(ROOT, "examples/manual/Continuous/REISBY.ss3")]); pg.wait_for_timeout(800)
     pg.locator(".docs button", has_text="Model setup").click(); pg.wait_for_timeout(200)
+    pg.locator(".tab", has_text="Configuration").click(); pg.wait_for_timeout(200)
     pg.select_option("select[aria-label='Level-2 ID']", index=1)
     pg.select_option("select[aria-label='Dependent variable']", index=2)
     pg.locator(".tab", has_text="Variables").click(); pg.wait_for_timeout(200)

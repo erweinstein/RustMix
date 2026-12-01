@@ -33,6 +33,13 @@ fn main() {
             println!("{:3} {:12.6} {:12.6}", i, v, f.se[i]);
         }
         if let Some(pa) = &f.pa { println!("PA {:?}", pa.theta.iter().map(|x| format!("{:.4}", x)).collect::<Vec<_>>()); }
+        let (tr, trp, notes) = fit::transforms(&f);
+        for t in tr.iter().chain(&trp) {
+            println!("{} {:.4} {:.4} {:?}", t.name, t.est, t.se, t.coef.iter().map(|x| format!("{x}")).collect::<Vec<_>>());
+        }
+        for n in notes {
+            println!("note: {n}");
+        }
     } else {
         print!("{}", report::report(&f, &stem, ""));
     }
