@@ -18,7 +18,7 @@ test_that("nominal model matches SuperMix 2.1 (San Diego housing data)", {
   expect_lt(abs(-2 * fit$ll - smx_dev("sdhouse.out")), 2e-4)
 })
 
-test_that("autocorrelated errors (stationary AR(1) and MA(1)) match SuperMix 2.1 (Reisby data)", {
+test_that("autocorrelated errors (AR(1), non-stationary AR(1) and MA(1)) match SuperMix 2.1 (Reisby data)", {
   smx_out <- function(f) { x <- readLines(ex(f)); as.numeric(sub(".*= *", "", grep("-2 Log Likelihood", x, value = TRUE))) }
   sp <- read_inp(ex("reisby_ar1.inp")); f <- smx_fit(sp, read_dat(sp, ex("reisby_ar.dat")))
   expect_lt(abs(-2 * f$ll - smx_out("reisby_ar1.out")), 1e-3)
@@ -28,6 +28,11 @@ test_that("autocorrelated errors (stationary AR(1) and MA(1)) match SuperMix 2.1
   expect_lt(abs(-2 * f$ll - smx_out("reisby_ma1.out")), 1e-3)
   expect_equal(unname(round(f$theta, 3)), round(c(22.44610, -2.34082, 1.94367, -0.02587, 8.71195, -0.62977, 1.70639, 13.62226, -0.20435), 3))
   expect_equal(unname(round(f$se, 3)), round(c(0.78994, 0.30597, 1.06348, 0.41192, 3.53613, 1.03414, 0.50448, 1.35024, 0.08040), 3))
+  # non-stationary AR(1): the recursion runs over each person's own occasions (5 start at week 1, 7 skip one)
+  sp <- read_inp(ex("reisby_nsar1.inp")); f <- smx_fit(sp, read_dat(sp, ex("reisby_ar.dat")))
+  expect_lt(abs(-2 * f$ll - smx_out("reisby_nsar1.out")), 1e-3)
+  expect_lt(max(abs(f$theta - c(22.47646, -2.33888, 1.85676, -0.01205, 6.05173, -0.12211, 1.42305, 15.26665, 0.33247))), 3e-4)
+  expect_equal(unname(round(f$se, 3)), round(c(0.78704, 0.30299, 1.05917, 0.40784, 4.01616, 1.06411, 0.52640, 1.86228, 0.11190), 3))
 })
 
 test_that("results files have SuperMix's layout and values (NIMH ordinal model)", {
