@@ -1,0 +1,237 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: December 01, 2026                    |
+         |   Time of analysis: 01H02:52                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file tvb1.inp
+    
+ Model=Binary;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=ADAP NQuadPTS=15;
+ Link=logistic;
+ Distribution=ber;
+ Varnames=  School Class THKSord THKSbin Intrcpt PreTHKS CC TV 'CC*TV' intercept;
+ Title1=TVSFP three-level tvb1;
+ Title2=validation run;
+ DataFile=TVOS.dat;
+ Level2ID= Class;
+ Level3ID= School;
+ Dependent= THKSbin;
+ Categories= 0 1;
+ Predictors= intercept PreTHKS CC TV 'CC*TV';
+ L2Random= intercept;
+ L3Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+ Cov3PatType=Correlated;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o========================o
+ | TVSFP three-level tvb1 |
+ | validation run         |
+ o========================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Bernoulli
+    Link Function                            = Logistic
+    PROB(Success)= 1.0/[1.0+EXP(-ETA)]
+
+    Number of Level-3 Units                  = 28
+    Number of Level-2 Units                  = 135
+    Number of Level-1 Units                  = 1600
+    Number of Level-2 Units per Level-3 Unit = 
+      2     3     1     6     2     4     3     6     2     2     3     3      
+      4     4     4     2     6     5     5     7    11     7     4     8      
+      7     4     7    13                                                      
+    Number of level-1 units for the first (level-3, level-2) unit combination = 
+     20     3                                                                  
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    THKSbin1              0.0000      1.0000      0.4706      0.4993
+    THKSbin2              0.0000      1.0000      0.5294      0.4993
+    intercept             1.0000      1.0000      1.0000      0.0000
+    PreTHKS               0.0000      6.0000      2.0694      1.2602
+    CC                    0.0000      1.0000      0.4769      0.4996
+    TV                    0.0000      1.0000      0.4994      0.5002
+    CC*TV                 0.0000      1.0000      0.2394      0.4268
+     
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square              2073.3153        1595         1.2999
+    Pearson Chi-square                       1603.7150        1595         1.0055
+    Log Likelihood                          -1036.6576
+    Akaike Information Criterion             2083.3153
+    Schwarz Criterion                        2110.2041
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.2170             0.1412    -8.6195      0.0000
+    PreTHKS                  0.3997             0.0441     9.0677      0.0000
+    CC                       0.9725             0.1500     6.4840      0.0000
+    TV                       0.3156             0.1434     2.1998      0.0278
+    CC*TV                   -0.4127             0.2098    -1.9669      0.0492
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept               -1.2170             0.2961     0.2245      0.3905
+    PreTHKS                  0.3997             1.4913     1.3679      1.6259
+    CC                       0.9725             2.6445     1.9710      3.5482
+    TV                       0.3156             1.3710     1.0350      1.8161
+    CC*TV                   -0.4127             0.6619     0.4387      0.9986
+    
+
+
+
+     o==========================================o
+     | Optimization Method: Adaptive Quadrature |
+     o==========================================o
+    
+    Number of quadrature points =              15
+    Number of free parameters =                 7
+    Number of iterations used =                11
+    
+    -2lnL (deviance statistic) =       2055.70206
+    Akaike Information Criterion       2069.70206
+    Schwarz Criterion                  2107.34637
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.2465             0.1957    -6.3687      0.0000
+    PreTHKS                  0.3954             0.0463     8.5332      0.0000
+    CC                       1.0383             0.2448     4.2416      0.0000
+    TV                       0.3325             0.2358     1.4104      0.1584
+    CC*TV                   -0.4644             0.3427    -1.3552      0.1754
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept               -1.2465             0.2875     0.1959      0.4220
+    PreTHKS                  0.3954             1.4849     1.3560      1.6261
+    CC                       1.0383             2.8245     1.7481      4.5636
+    TV                       0.3325             1.3945     0.8785      2.2137
+    CC*TV                   -0.4644             0.6285     0.3211      1.2303
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               0.1649         0.0813      2.0277    0.0426
+
+
+   Level 2 covariance matrix
+
+
+                     intercept
+
+   intercept          0.164878
+
+
+   Level 2 correlation matrix
+
+
+                     intercept
+
+   intercept          1.000000
+
+
+                   Estimated level 3 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               0.0630         0.0616      1.0213    0.3071
+
+
+   Level 3 covariance matrix
+
+
+                     intercept
+
+   intercept          0.062954
+
+
+   Level 3 correlation matrix
+
+
+                     intercept
+
+   intercept          1.000000
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.1866             0.1869    -6.3478      0.0000
+    PreTHKS                  0.3766             0.0446     8.4335      0.0000
+    CC                       0.9881             0.2330     4.2416      0.0000
+    TV                       0.3164             0.2243     1.4106      0.1584
+    CC*TV                   -0.4420             0.3262    -1.3551      0.1754
+
+
+        Odds Ratio and 95% Odds Ratio Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Odds Ratio      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept               -1.1866             0.3053     0.2116      0.4403
+    PreTHKS                  0.3766             1.4572     1.3351      1.5905
+    CC                       0.9881             2.6861     1.7015      4.2405
+    TV                       0.3164             1.3722     0.8841      2.1298
+    CC*TV                   -0.4420             0.6427     0.3391      1.2181
+
+
+
+     o================================o
+     | SuperMix used 1.74 seconds CPU |
+     o================================o

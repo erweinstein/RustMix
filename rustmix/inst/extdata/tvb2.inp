@@ -1,0 +1,18 @@
+Model=Binary;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=ADAP NQuadPTS=10;
+Link=probit;
+Distribution=ber;
+Varnames=  School Class THKSord THKSbin Intrcpt PreTHKS CC TV 'CC*TV' intercept;
+Title1=TVSFP three-level tvb2;
+Title2=validation run;
+DataFile=tvsfp3.dat;
+Level2ID= Class;
+Level3ID= School;
+Dependent= THKSbin;
+Categories= 0 1;
+Predictors= intercept PreTHKS CC TV 'CC*TV';
+L2Random= intercept PreTHKS;
+L3Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;
+Cov3PatType=Correlated;

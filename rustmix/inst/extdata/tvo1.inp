@@ -1,0 +1,18 @@
+Model=Ordinal;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=ADAP NQuadPTS=15 ModelTerms=subtract;
+Link=logistic;
+ThRandom2=no;
+Varnames=  School Class THKSord THKSbin Intrcpt PreTHKS CC TV 'CC*TV' intercept;
+Title1=TVSFP three-level tvo1;
+Title2=validation run;
+DataFile=tvsfp3.dat;
+Level2ID= Class;
+Level3ID= School;
+Dependent= THKSord;
+Categories= 1 2 3 4;
+Predictors= PreTHKS CC TV 'CC*TV';
+L2Random= intercept;
+L3Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;
+Cov3PatType=Correlated;

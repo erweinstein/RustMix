@@ -40,3 +40,23 @@ test_that("results files have SuperMix's layout and values (NIMH ordinal model)"
     expect_lt(max(abs(num(a) - num(b)) / pmax(abs(num(b)), 1e-3)), 2e-4)   # SuperMix stops a little earlier
   }
 })
+
+test_that("three-level binary and ordinal models match SuperMix 2.1 (TVSFP: students in classes in schools)", {
+  smx_dev <- function(f) as.numeric(sub(".*= *", "", grep("2lnL", readLines(ex(f)), value = TRUE)[1]))
+  smx_par <- function(f, nm) { x <- readLines(ex(f)); i <- grep(paste0("^ +", nm, " "), x); as.numeric(strsplit(trimws(x[i[length(i)]]), " +")[[1]][2:3]) }
+  sp <- read_inp(ex("tvb1.inp")); fit <- smx_fit(sp, read_dat(sp, ex("tvsfp3.dat")))
+  expect_lt(abs(-2 * fit$ll - smx_dev("tvb1.out")), 1e-4)
+  expect_lt(max(abs(unname(fit$theta) - c(-1.2465, 0.3954, 1.0383, 0.3325, -0.4644, 0.1649, 0.0630))), 2e-4)
+  expect_equal(unname(round(fit$se[6:7], 3)), c(0.081, 0.062), tolerance = 0.02)
+  sp <- read_inp(ex("tvo1.inp")); fit <- smx_fit(sp, read_dat(sp, ex("tvsfp3.dat")))
+  expect_lt(-2 * fit$ll - smx_dev("tvo1.out"), 1e-4)   # SuperMix stops 6e-5 short of the maximum
+  expect_gt(-2 * fit$ll - smx_dev("tvo1.out"), -1e-3)
+})
+
+test_that("nominal models with the independent pattern are SuperMix's shared-effect model (NHIS)", {
+  skip_on_cran()
+  sp <- read_inp(ex("nihs2.inp")); fit <- smx_fit(sp, read_dat(sp, ex("nihs.dat")), threads = 2)
+  expect_lt(abs(-2 * fit$ll - 14452.04747), 1e-3)
+  expect_equal(unname(round(tail(fit$theta, 3), 2)), c(4.88, 3.45, 1.52))
+  expect_equal(unname(round(tail(fit$se, 3), 3)), c(0.428, 0.279, 0.163), tolerance = 0.01)
+})
