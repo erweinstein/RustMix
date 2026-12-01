@@ -1,0 +1,15 @@
+Model=Count;
+Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=NADAP NQuadPTS=5;
+Link=log;
+Distribution=Poi;
+Scale=none;
+Varnames=  ID Headache Period1 Period2 Period3 Period4 DrugAsp NPeriods NTDays intercept;
+Title1=Aspartame  Data - Repeated Headaches across Time;
+Title2=Random intercepts and 5 covariates;
+DataFile=aspart2.dat;
+Level2ID= ID;
+Dependent= Headache;
+Predictors= intercept Period1 Period2 Period3 Period4 DrugAsp;
+L2Random= intercept;
+FixPatType=Free;
+Cov2PatType=Correlated;

@@ -65,3 +65,15 @@ test_that("nominal models with the independent pattern are SuperMix's shared-eff
   expect_equal(unname(round(tail(fit$theta, 3), 2)), c(4.88, 3.45, 1.52))
   expect_equal(unname(round(tail(fit$se, 3), 3)), c(0.428, 0.279, 0.163), tolerance = 0.01)
 })
+
+test_that("SuperMix's non-adaptive rule for count models is reproduced with compat (ASPART)", {
+  smx_out <- function(f) { x <- readLines(ex(f)); as.numeric(sub(".*Criterion *", "", grep("Akaike Information Criterion", x, value = TRUE)[2])) - 14 }
+  for (nm in c("aspart_nadap", "aspart2_nadap")) {
+    sp <- read_inp(ex(paste0(nm, ".inp"))); sp$compat <- TRUE
+    f <- smx_fit(sp, read_dat(sp, ex(sp$datafile)))
+    expect_lt(abs(-2 * f$ll - smx_out(paste0(nm, ".out"))), 2e-3)
+  }
+  # the usual non-adaptive rule (plain Gauss-Hermite against N(0, Phi)) without compat
+  sp <- read_inp(ex("aspart_nadap.inp")); f <- smx_fit(sp, read_dat(sp, ex(sp$datafile)))
+  expect_lt(abs(-2 * f$ll - 406.32475), 2e-3)
+})

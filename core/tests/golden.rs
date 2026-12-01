@@ -178,3 +178,23 @@ fn files_round_trip() {
     let norm = |s: &str| s.lines().filter(|l| !l.starts_with("DataFile")).map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n");
     assert_eq!(norm(&inp), norm(&sm));
 }
+
+#[test]
+fn nadap_counts_supermix_rule() {
+    // SuperMix 2.1's non-adaptive rule for count models (compat): nodes x_i, weights w_i exp(x_i^2) phi(x_i)
+    // (with 5 points SuperMix stops 0.04 short of the fixed point its own iterations lead to: tolerance 0.05)
+    // (SuperMix stops on a change in the estimates below 1e-4 while these iterations converge linearly, so
+    // its estimates can sit 1e-3 from the fixed point; with 5 points 0.04 in -2lnL)
+    for (name, sm, b0, s2, tol, ptol) in [("aspart_nadap", 406.34905, 0.257179, 0.429044, 2e-3, 5e-4), ("aspart_nadap5", 408.518, 0.388454, 0.314832, 5e-2, 2e-3), ("aspart2_nadap", 404.83040, -1.717872, 0.480504, 2e-3, 2e-3)] {
+        let (mut sp, d) = load_inp(name);
+        sp.compat = true;
+        let f = fit::fit(&sp, &d, 1).unwrap();
+        dev_close(&f, sm, tol);
+        assert!((f.theta[0] - b0).abs() < ptol, "{name}: intercept {} vs SuperMix {b0}", f.theta[0]);
+        assert!((f.theta[f.theta.len() - 1] - s2).abs() < ptol, "{name}: variance {} vs SuperMix {s2}", f.theta[f.theta.len() - 1]);
+    }
+    // the usual rule: plain 20-point Gauss-Hermite against N(0, Phi), the fixed point of the same iterations
+    let (sp, d) = load_inp("aspart_nadap");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    dev_close(&f, 406.32475, 2e-3);
+}

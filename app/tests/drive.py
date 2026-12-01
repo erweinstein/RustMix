@@ -65,6 +65,21 @@ with sync_playwright() as p:
         menu("Examples", mum); st = run(); o = output()
         check(want in o, f"{mum}: -2lnL {want} ({st})")
 
+    # 2b. non-adaptive quadrature for counts: the usual rule, then SuperMix's (Advanced tab check box)
+    menu("Examples", "aspart2.mum")
+    pg.locator(".docs button", has_text="Model setup").click(); pg.wait_for_timeout(200)
+    pg.locator(".tab", has_text="Configuration").click(); pg.wait_for_timeout(200)
+    pg.locator('select[aria-label="Optimization method"]').select_option("NADAP"); pg.wait_for_timeout(200)
+    q = pg.locator('input[type=number][max="100"]').first; q.fill("20"); q.dispatch_event("input"); pg.wait_for_timeout(200)
+    num = lambda st: float(re.search(r"-2lnL = ([0-9.]+)", st).group(1))
+    st = run(); plain = num(st)
+    check(abs(plain - 404.8304) > 0.01 and "another rule for count models" in output(), f"aspart2 NADAP, the usual rule: -2lnL {plain} and the note on SuperMix's rule")
+    pg.locator(".docs button", has_text="Model setup").click(); pg.wait_for_timeout(200)
+    pg.locator(".tab", has_text="Configuration").click(); pg.wait_for_timeout(200)
+    pg.locator("label.chk", has_text="Reproduce SuperMix 2.1").locator("input").check(); pg.wait_for_timeout(200)
+    st = run()
+    check(abs(num(st) - 404.83040) < 2e-3, f"aspart2 NADAP with SuperMix's rule: -2lnL {num(st)} (SuperMix 404.83040)")
+
     # 3. files from disk: a syntax file with its .dat; a .mum with its spreadsheet
     ext = os.path.join(ROOT, "rustmix", "inst", "extdata")
     pg.set_input_files("#openfile", [os.path.join(ext, "aspart2.inp"), os.path.join(ext, "aspart2.dat")]); pg.wait_for_timeout(800)
