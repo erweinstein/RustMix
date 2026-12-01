@@ -2,7 +2,8 @@
 //! models name.est (estimates), name.ba2 (empirical Bayes means and posterior variances),
 //! name_res2.bay2 (EB means and posterior covariances, one row per unit) and name_params.acm (the
 //! covariance matrix of the estimates, then their standard errors); for continuous models
-//! name.est, name_fixed.acm and name_random.acm. Lines end in CR-LF.
+//! name.EST, name.BA2 (two-level models), name_fixed.acm and name_random.acm (the continuous
+//! engine names them in upper case). Lines end in CR-LF.
 
 use crate::fit::Fit;
 use crate::mat::Mat;
@@ -140,7 +141,7 @@ pub fn results_files(fit: &Fit, stem: &str) -> Vec<(String, String)> {
 
 fn linear_files(fit: &Fit, stem: &str) -> Vec<(String, String)> {
     let mut est: Vec<String> = fit.fnames.iter().zip(&fit.theta).map(|(n, v)| format!(" {:<24}{:9.5}", n, v)).collect();
-    est.push(format!(" {:<24}{:9.5}", "ScalFac", 1.0));
+    est.push(format!(" {:<24}{:8.5}", "ScalFac", 1.0));
     let nf = fit.nf;
     let keep: Vec<usize> = (0..fit.fnames.len()).filter(|k| !fit.aliased_fixed.contains(k)).collect();
     let _ = nf;
@@ -156,5 +157,19 @@ fn linear_files(fit: &Fit, stem: &str) -> Vec<(String, String)> {
     }
     let random = acm(&vr);
     let _ = keep;
-    vec![(format!("{stem}.est"), crlf(&est)), (format!("{stem}_fixed.acm"), crlf(&fixed)), (format!("{stem}_random.acm"), crlf(&random))]
+    let mut out = vec![(format!("{stem}.EST"), crlf(&est))];
+    // SuperMix's continuous engine: name.BA2, F15.2, I10, G15.5, G15.5, 2X, A16 per unit and effect
+    let q = fit.q;
+    if q > 0 && !fit.eb_mean.is_empty() {
+        let mut ba2 = Vec::new();
+        for (j, id) in fit.unit_ids.iter().enumerate() {
+            for r in 0..q {
+                ba2.push(format!("{:15.2}{:10}{}{}  {:<16}", id, r + 1, fortran_g(fit.eb_mean[j * q + r], 15, 5), fortran_g(fit.eb_cov[j * q * q + r + r * q], 15, 5), fit.rnames[r]));
+            }
+        }
+        out.push((format!("{stem}.BA2"), crlf(&ba2)));
+    }
+    out.push((format!("{stem}_fixed.acm"), crlf(&fixed)));
+    out.push((format!("{stem}_random.acm"), crlf(&random)));
+    out
 }

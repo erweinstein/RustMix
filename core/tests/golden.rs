@@ -288,3 +288,26 @@ fn count_fit_statistics_and_scale() {
     assert!((phi - 1.4575).abs() < 1e-4, "SuperMix's SCALE 1.4575, rustmix {phi}");
     assert!(report::report(&f, "aspart2", "").contains("    SCALE            1.4575"));
 }
+
+#[test]
+fn continuous_results_files() {
+    // REISBY1: SuperMix's continuous engine writes name.EST and name.BA2 (EB means and posterior
+    // variances: F15.2, I10, G15.5, G15.5, 2X, A16)
+    let dir = root().join("validation/supermix-runs/m_Continuous_REISBY1");
+    let sp = spec::read_inp(&text(&dir.join("REISBY1.inp")));
+    let d = data::read_dat(&text(&root().join("rustmix/inst/extdata/reisby_ar.dat")), &sp.varnames).unwrap();
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let files = results::results_files(&f, "REISBY1");
+    let get = |n: &str| files.iter().find(|x| x.0 == n).unwrap_or_else(|| panic!("{n}")).1.replace('\r', "");
+    assert_eq!(get("REISBY1.EST"), text(&dir.join("REISBY1.EST")).replace('\r', ""));
+    let ours = get("REISBY1.BA2");
+    let sm = text(&dir.join("REISBY1.BA2")).replace('\r', "");
+    assert_eq!(ours.lines().count(), sm.lines().count());
+    for (a, b) in ours.lines().zip(sm.lines()) {
+        assert_eq!(a.len(), b.len(), "{a}\n{b}");
+        assert_eq!(a[..25], b[..25]);
+        let (x, y): (Vec<f64>, Vec<f64>) = (a[25..55].split_whitespace().map(|v| v.parse().unwrap()).collect(), b[25..55].split_whitespace().map(|v| v.parse().unwrap()).collect());
+        assert!(x.iter().zip(&y).all(|(p, q)| (p - q).abs() < 1.1e-4 * q.abs().max(0.1)), "{a}\n{b}");
+        assert_eq!(a[55..], b[55..]);
+    }
+}

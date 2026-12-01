@@ -40,6 +40,11 @@ fn main() {
         for n in notes {
             println!("note: {n}");
         }
+    } else if a.len() > 2 && a[2] == "--files" {
+        for (name, body) in rustmix_core::results::results_files(&f, &stem) {
+            std::fs::write(dir.join(format!("rm_{name}")), body).unwrap();
+            println!("wrote rm_{name}");
+        }
     } else {
         print!("{}", report::report(&f, &stem, ""));
     }
