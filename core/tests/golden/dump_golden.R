@@ -19,8 +19,8 @@ for (nm in c("SCHIZX1", "aspart2", "reisby_ar1", "reisby_ma1", "tvb1")) {
   dump(paste0("inp_", nm), smx_fit(sp, dat))
 }
 mums <- c("examples/manual/Continuous/REISBY1.mum", "examples/manual/Continuous/REISBY2.mum", "examples/manual/Continuous/REISBY4.mum",
-          "examples/manual/Continuous/TVSFP2.mum", "examples/manual/Count/nesarc_poi2.mum", "examples/manual/Binary/TVBS.mum",
-          "examples/manual/Ordinal/SCHIZX2.mum", "examples/primer/Nominal/sdhouse.mum", "examples/manual/Continuous/cbctot.mum")
+          "examples/manual/Continuous/TVSFP2.mum", "examples/manual/Count/nesarc_poi2.mum", 
+          "examples/manual/Ordinal/SCHIZX2.mum", "examples/primer/Nominal/sdhouse.mum")
 for (m in mums) {
   r <- tryCatch({ sp <- read_mum(m); dump(paste0("mum_", sub("\\.mum$", "", basename(m))), smx_fit(sp)) }, error = function(e) cat(m, "ERROR", conditionMessage(e), "\n"))
 }

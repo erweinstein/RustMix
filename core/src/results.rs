@@ -91,6 +91,8 @@ pub fn results_files(fit: &Fit, stem: &str) -> Vec<(String, String)> {
     let est: Vec<String> = names.iter().zip(&vals).map(|(n, v)| format!(" {:<24}{:19.6}", n, v)).collect();
     let jn = fit.j;
     let rn: Vec<String> = fit.rnames.iter().map(|n| strip_cat(n)).collect();
+    let have_eb = fit.eb_mean.len() == jn * q && fit.eb_cov.len() == jn * q * q && q > 0;
+    let jn = if have_eb { jn } else { 0 };
     let mut ba2 = Vec::new();
     for j in 0..jn {
         for r in 0..q {
@@ -127,12 +129,13 @@ pub fn results_files(fit: &Fit, stem: &str) -> Vec<(String, String)> {
     for i in 0..v.r {
         a.push(format!("{:14}{:25.5}", i + 1, v[(i, i)].max(0.0).sqrt()));
     }
-    vec![
-        (format!("{stem}.est"), crlf(&est)),
-        (format!("{stem}.ba2"), crlf(&ba2)),
-        (format!("{stem}_res2.bay2"), crlf(&bay)),
-        (format!("{stem}_params.acm"), crlf(&a)),
-    ]
+    let mut out = vec![(format!("{stem}.est"), crlf(&est))];
+    if have_eb {
+        out.push((format!("{stem}.ba2"), crlf(&ba2)));
+        out.push((format!("{stem}_res2.bay2"), crlf(&bay)));
+    }
+    out.push((format!("{stem}_params.acm"), crlf(&a)));
+    out
 }
 
 fn linear_files(fit: &Fit, stem: &str) -> Vec<(String, String)> {

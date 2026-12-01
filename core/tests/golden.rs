@@ -1,0 +1,173 @@
+//! rustmix-core against the R package rustmix (golden values written by
+//! tests/golden/dump_golden.R) and against SuperMix 2.1's own output for the same models.
+
+use rustmix_core::{data, fit, report, results, spec};
+use std::path::{Path, PathBuf};
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+fn find(dir: &Path, name: &str) -> PathBuf {
+    std::fs::read_dir(dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).find(|q| q.file_name().unwrap().to_string_lossy().eq_ignore_ascii_case(name)).unwrap_or_else(|| panic!("{name} not in {}", dir.display()))
+}
+
+fn text(p: &Path) -> String {
+    String::from_utf8_lossy(&std::fs::read(p).unwrap()).to_string()
+}
+
+fn load_inp(name: &str) -> (spec::Spec, data::Dataset) {
+    let dir = root().join("rustmix/inst/extdata");
+    let sp = spec::read_inp(&text(&dir.join(format!("{name}.inp"))));
+    let d = data::read_dat(&text(&find(&dir, &sp.datafile)), &sp.varnames).unwrap();
+    (sp, d)
+}
+
+fn load_mum(rel: &str) -> (spec::Spec, data::Dataset) {
+    let p = root().join(rel);
+    let t = text(&p);
+    let dn = spec::mum_datafile(&t).rsplit(['\\', '/']).next().unwrap().to_string();
+    let d = data::read_any(&dn, &std::fs::read(find(p.parent().unwrap(), &dn)).unwrap()).unwrap();
+    (spec::read_mum(&t, &d, p.file_stem().unwrap().to_str().unwrap()), d)
+}
+
+struct Golden {
+    ll: f64,
+    theta: Vec<f64>,
+    se: Vec<f64>,
+}
+
+fn golden(key: &str) -> Golden {
+    let t = text(&root().join(format!("core/tests/golden/{key}.txt")));
+    let get = |k: &str| -> Vec<f64> { t.lines().find(|l| l.starts_with(&format!("{k} "))).unwrap()[k.len() + 1..].split_whitespace().map(|w| w.parse().unwrap()).collect() };
+    Golden { ll: get("ll")[0], theta: get("theta"), se: get("se") }
+}
+
+fn check(key: &str, f: &fit::Fit, tol: f64) {
+    let g = golden(key);
+    assert!((f.ll - g.ll).abs() < tol * 10.0, "{key}: lnL {} vs R {}", f.ll, g.ll);
+    assert_eq!(f.theta.len(), g.theta.len(), "{key}: number of parameters");
+    for k in 0..g.theta.len() {
+        assert!((f.theta[k] - g.theta[k]).abs() < tol * g.theta[k].abs().max(1.0), "{key}: theta[{k}] {} vs R {}", f.theta[k], g.theta[k]);
+        assert!((f.se[k] - g.se[k]).abs() < tol * 100.0 * g.se[k].abs().max(1.0), "{key}: se[{k}] {} vs R {}", f.se[k], g.se[k]);
+    }
+}
+
+fn dev_close(f: &fit::Fit, supermix: f64, tol: f64) {
+    assert!((f.deviance() - supermix).abs() < tol, "-2lnL {} vs SuperMix {}", f.deviance(), supermix);
+}
+
+#[test]
+fn schizx1_ordinal() {
+    let (sp, d) = load_inp("SCHIZX1");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    check("inp_SCHIZX1", &f, 1e-6);
+    dev_close(&f, 3402.75922, 1e-4);
+    // the model without random effects and SuperMix's printed estimates (4 decimals)
+    let f0 = f.fixed0.as_ref().unwrap();
+    assert!((-2.0 * f0.ll - 3756.1953).abs() < 1e-3);
+    assert!((f0.pearson - 4426.4742).abs() < 1e-3, "Pearson {}", f0.pearson);
+    let out = report::report(&f, "SCHIZX1", "");
+    assert!(out.contains("    Threshold1              -5.8592             0.3318   -17.6565      0.0000"));
+    assert!(out.contains("    intercept/intercept               3.7737         0.4651      8.1130    0.0000"));
+    assert!(out.contains("    Schwarz Criterion                  3454.41665"));
+    // the results files: same layout as SuperMix's, numbers within the last printed digits
+    let files = results::results_files(&f, "SCHIZX1");
+    let est = &files.iter().find(|x| x.0 == "SCHIZX1.est").unwrap().1;
+    let sm = text(&root().join("rustmix/inst/extdata/SCHIZX1.est"));
+    for (a, b) in est.lines().zip(sm.lines()) {
+        assert_eq!(a[..25], b[..25]);
+        let (x, y): (f64, f64) = (a[25..].trim().parse().unwrap(), b[25..].trim().parse().unwrap());
+        assert!((x - y).abs() < 2e-4, "{a} | {b}");
+    }
+}
+
+#[test]
+fn aspart2_poisson_with_offset() {
+    let (sp, d) = load_inp("aspart2");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    check("inp_aspart2", &f, 1e-6);
+    dev_close(&f, 404.86839, 1e-4);
+    // population-average estimates: exact for a random-intercept Poisson model (SuperMix: -1.4740, 0.2559)
+    let pa = f.pa.as_ref().unwrap();
+    assert!((pa.theta[0] - -1.4740).abs() < 1e-4 && (pa.se[0] - 0.2559).abs() < 1e-4);
+}
+
+#[test]
+fn reisby_autocorrelated() {
+    let (sp, d) = load_inp("reisby_ar1");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    check("inp_reisby_ar1", &f, 1e-5);
+    dev_close(&f, 2206.838, 1e-3);
+    let (sp, d) = load_inp("reisby_ma1");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    check("inp_reisby_ma1", &f, 1e-5);
+    dev_close(&f, 2209.317, 1e-3);
+}
+
+#[test]
+fn tvb1_three_level_binary() {
+    let (sp, d) = load_inp("tvb1");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    check("inp_tvb1", &f, 1e-5);
+    dev_close(&f, 2055.70206, 1e-4);
+    // SuperMix's population-average estimates
+    let pa = f.pa.as_ref().unwrap();
+    for (a, b) in pa.theta.iter().zip([-1.1866, 0.3766, 0.9881, 0.3164, -0.4420]) {
+        assert!((a - b).abs() < 1e-4, "PA {a} vs {b}");
+    }
+}
+
+#[test]
+fn linear_models() {
+    for (key, rel, sm) in [
+        ("mum_REISBY1", "examples/manual/Continuous/REISBY1.mum", 2219.0375),
+        ("mum_REISBY2", "examples/manual/Continuous/REISBY2.mum", 2497.2077),
+        ("mum_REISBY4", "examples/manual/Continuous/REISBY4.mum", 2217.9035),
+        ("mum_TVSFP2", "examples/manual/Continuous/TVSFP2.mum", 5501.4379),
+    ] {
+        let (sp, d) = load_mum(rel);
+        let f = fit::fit(&sp, &d, 1).unwrap();
+        check(key, &f, 1e-6);
+        // SuperMix stops a little earlier on REISBY2 (rustmix's maximum is higher by 0.007)
+        dev_close(&f, sm, 1e-2);
+    }
+}
+
+#[test]
+fn categorical_mums() {
+    for (key, rel, sm) in [
+        ("mum_nesarc_poi2", "examples/manual/Count/nesarc_poi2.mum", 7000.81243),
+        ("mum_SCHIZX2", "examples/manual/Ordinal/SCHIZX2.mum", f64::NAN),
+        ("mum_sdhouse", "examples/primer/Nominal/sdhouse.mum", 2187.29829),
+    ] {
+        let (sp, d) = load_mum(rel);
+        let f = fit::fit(&sp, &d, 1).unwrap();
+        check(key, &f, 1e-5);
+        if sm.is_finite() {
+            dev_close(&f, sm, 1e-3);
+        }
+    }
+}
+
+#[test]
+fn files_round_trip() {
+    // .mum -> spec -> .inp -> spec, and .ss3 write -> read
+    let (sp, d) = load_mum("examples/primer/Nominal/sdhouse.mum");
+    let inp = spec::write_inp(&sp);
+    let sp2 = spec::read_inp(&inp);
+    assert_eq!(spec::write_inp(&sp2), inp);
+    let mum = spec::write_mum(&sp, &d, "SDHOUSE.ss3");
+    let sp3 = spec::read_mum(&mum, &d, "sdhouse");
+    assert_eq!(spec::write_inp(&sp3), inp);
+    let b = data::write_ss3(&d);
+    let d2 = data::read_ss3(&b).unwrap();
+    assert_eq!(d2.names, d.names);
+    for (a, b) in d.cols.iter().zip(&d2.cols) {
+        assert!(a.iter().zip(b).all(|(x, y)| x == y || (x.is_nan() && y.is_nan())));
+    }
+    // the syntax SuperMix wrote for this setup
+    let sm = text(&root().join("examples/primer/Nominal/sdhouse.inp"));
+    let norm = |s: &str| s.lines().filter(|l| !l.starts_with("DataFile")).map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n");
+    assert_eq!(norm(&inp), norm(&sm));
+}

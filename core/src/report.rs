@@ -332,6 +332,9 @@ fn categorical(fit: &Fit, stem: &str, when: &str) -> String {
         s += "    ---------                       --------       --------     -------   -------\n";
         for (e, (r, c)) in vech_rc(q).into_iter().enumerate() {
             let k = off + e;
+            if fit.shared_signs.is_some() && r != c {
+                continue;
+            }
             let z = if fit.se[k] > 0.0 { fit.theta[k] / fit.se[k] } else { f64::NAN };
             s += &format!("    {:<28}{:12.4}{:15.4}{:12.4}{:10.4}\n", format!("{}/{}", names[r], names[c]), fit.theta[k], fit.se[k], z, p_two(z));
         }
