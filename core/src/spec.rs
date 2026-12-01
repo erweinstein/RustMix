@@ -18,6 +18,9 @@ pub struct Transform {
 pub struct Spec {
     /// continuous, ordinal, nominal, count or binary
     pub model: String,
+    /// reproduce SuperMix 2.1 where its own rule is wrong (not part of SuperMix's syntax, so never
+    /// written to .inp or .mum files): at present, its non-adaptive quadrature for count models
+    pub compat: bool,
     /// the Options command, keys in lower case, in order
     pub options: Vec<(String, String)>,
     pub link: Option<String>,

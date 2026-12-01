@@ -1,0 +1,212 @@
+         o----------------------------------------------------------o
+         |                                                          |
+         |   SuperMix Version 2.1 for Categorical Outcomes          |
+         |                                                          |
+         |     Copyright  2005-2016                                 |
+         |     Scientific Software International, Inc.              |
+         |     Phone:   (847)675-0720                               |
+         |     Website: www.ssicentral.com                          |
+         |     Support: smix@ssicentral.com                         |
+         |                                                          |
+         |   Date of analysis: November 30, 2026                    |
+         |   Time of analysis: 10H05:50                             |
+         |                                                          |
+         o----------------------------------------------------------o
+
+ The following lines were read from file aspart2.inp
+    
+ Model=Count;
+ Options Output=standard Converge=0.0001 Maxiter=100 Bayes=Cov_Means Method=NADAP NQuadPTS=20;
+ Link=log;
+ Distribution=Poi;
+ Scale=none;
+ Varnames=  ID Headache Period1 Period2 Period3 Period4 DrugAsp NPeriods NTDays intercept;
+ Title1=Aspartame  Data - Repeated Headaches across Time;
+ Title2=Random intercepts and 5 covariates plus Offset variable;
+ DataFile=aspart2.dat;
+ Level2ID= ID;
+ Dependent= Headache;
+ Predictors= intercept Period1 Period2 Period3 Period4 DrugAsp;
+ L2Random= intercept;
+ FixPatType=Free;
+ Cov2PatType=Correlated;
+ Offset= NTDays;
+   
+  =======================================================================
+    NO ERROR DIAGNOSTICS GENERATED AT MODEL SPECIFICATIONS STAGE 
+  =======================================================================
+
+
+
+ o=========================================================o
+ | Aspartame  Data - Repeated Headaches across Time        |
+ | Random intercepts and 5 covariates plus Offset variable |
+ o=========================================================o
+
+
+             Model and Data Descriptions
+
+    Sampling Distribution                    = Poisson
+    Link Function                            = Log
+    Number of Level-2 Units                    27
+    Number of Level-1 Units                    122
+    Number of Level-1 Units per Level-2 Unit = 
+      3     5     5     3     5     5     5     5     5     5     4     2      
+      5     5     5     5     5     5     5     5     5     5     5     5      
+      5     3     2                                                            
+
+
+
+     o===========================================================o
+     | Descriptive statistics for all the variables in the model |
+     o===========================================================o
+                                                            Standard
+    Variable             Minimum     Maximum        Mean   Deviation
+    --------             -------     -------        ----   ---------
+    Headache              0.0000      7.0000      1.6803      1.8863
+    intercept             1.0000      1.0000      1.0000      0.0000
+    Period1               0.0000      1.0000      0.2213      0.4168
+    Period2               0.0000      1.0000      0.2049      0.4053
+    Period3               0.0000      1.0000      0.1803      0.3860
+    Period4               0.0000      1.0000      0.1721      0.3791
+    DrugAsp               0.0000      1.0000      0.3852      0.4887
+     
+
+
+
+     o==================================================o
+     | Results for the model without any random effects |
+     o==================================================o
+
+                        Goodness of fit statistics
+
+    Statistic                                    Value          DF          Ratio
+    ---------                                    -----          --          -----
+    Likelihood Ratio Chi-square               244.2857         116         2.1059
+    Pearson Chi-square                        248.2346         116         2.1400
+    Log Likelihood                            -96.1547
+    Akaike Information Criterion              204.3093
+    Schwarz Criterion                         221.1335
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.4805             0.1525    -9.7088      0.0000
+    Period1                  0.1062             0.2261     0.4695      0.6387
+    Period2                  0.0290             0.2271     0.1276      0.8984
+    Period3                 -0.2293             0.2478    -0.9254      0.3547
+    Period4                 -0.1206             0.2545    -0.4739      0.6356
+    DrugAsp                  0.2681             0.1595     1.6806      0.0928
+
+
+      Event Rate Ratio and 95% Event Rate Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Event Rate      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept               -1.4805             0.2275     0.1687      0.3068
+    Period1                  0.1062             1.1120     0.7139      1.7321
+    Period2                  0.0290             1.0294     0.6596      1.6066
+    Period3                 -0.2293             0.7951     0.4892      1.2922
+    Period4                 -0.1206             0.8864     0.5383      1.4596
+    DrugAsp                  0.2681             1.3075     0.9564      1.7874
+    
+
+
+
+     o==============================================o
+     | Optimization Method: Non-Adaptive Quadrature |
+     o==============================================o
+    
+    Number of quadrature points =              20
+    Number of free parameters =                 7
+    Number of iterations used =                 4
+    
+    -2lnL (deviance statistic) =        404.83040
+    Akaike Information Criterion        418.83040
+    Schwarz Criterion                   438.45855
+
+
+                        Estimated regression weights
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.7179             0.2037    -8.4333      0.0000
+    Period1                  0.0999             0.2357     0.4240      0.6716
+    Period2                  0.0880             0.2249     0.3911      0.6958
+    Period3                 -0.2120             0.2567    -0.8260      0.4088
+    Period4                 -0.0789             0.2544    -0.3102      0.7564
+    DrugAsp                  0.2797             0.1641     1.7043      0.0883
+
+
+      Event Rate Ratio and 95% Event Rate Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Event Rate      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept               -1.7179             0.1794     0.1204      0.2675
+    Period1                  0.0999             1.1051     0.6962      1.7542
+    Period2                  0.0880             1.0919     0.7026      1.6970
+    Period3                 -0.2120             0.8090     0.4892      1.3378
+    Period4                 -0.0789             0.9241     0.5613      1.5215
+    DrugAsp                  0.2797             1.3227     0.9589      1.8246
+
+
+                   Estimated level 2 variances and covariances
+
+                                                   Standard  
+    Parameter                       Estimate       Error        z Value   P Value
+    ---------                       --------       --------     -------   -------
+    intercept/intercept               0.4805         0.1912      2.5129    0.0120
+
+
+   Level 2 covariance matrix
+
+
+                     intercept
+
+   intercept          0.480504
+
+
+   Level 2 correlation matrix
+
+
+                     intercept
+
+   intercept          1.000000
+
+
+                        Population Average Estimates
+
+                                              Standard
+    Parameter              Estimate           Error       z Value     P Value
+    ---------              --------           --------    -------     -------
+    intercept               -1.4776             0.2545    -5.8055      0.0000
+    Period1                  0.0999             0.2357     0.4240      0.6716
+    Period2                  0.0880             0.2249     0.3911      0.6958
+    Period3                 -0.2120             0.2567    -0.8260      0.4088
+    Period4                 -0.0789             0.2544    -0.3102      0.7564
+    DrugAsp                  0.2797             0.1641     1.7043      0.0883
+
+
+      Event Rate Ratio and 95% Event Rate Confidence Intervals
+
+                                                                Bounds
+    Parameter              Estimate         Event Rate      Lower       Upper
+    ---------              --------         ----------      -----       -----
+    intercept               -1.4776             0.2282     0.1386      0.3758
+    Period1                  0.0999             1.1051     0.6962      1.7542
+    Period2                  0.0880             1.0919     0.7026      1.6970
+    Period3                 -0.2120             0.8090     0.4892      1.3378
+    Period4                 -0.0789             0.9241     0.5613      1.5215
+    DrugAsp                  0.2797             1.3227     0.9589      1.8246
+
+
+
+     o================================o
+     | SuperMix used 0.13 seconds CPU |
+     o================================o

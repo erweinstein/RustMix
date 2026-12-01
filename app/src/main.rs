@@ -858,6 +858,12 @@ fn Setup(s: S) -> Element {
                         }
                         label { class: "k", "Number of quadrature points" }
                         input { r#type: "number", min: "1", max: "100", value: "{o(\"nquadpts\", \"10\")}", oninput: move |e| { let v = e.value(); set(Box::new(move |sp: &mut Spec| sp.set_opt("nquadpts", &v))); } }
+                        if m == "count" && o("method", "ADAP").eq_ignore_ascii_case("NADAP") {
+                            label { class: "k", "SuperMix's rule" }
+                            label { class: "chk", title: "SuperMix 2.1's non-adaptive quadrature for counts puts the points too close together and its weights don't add to 1; tick to reproduce its numbers",
+                                input { r#type: "checkbox", checked: sp.compat, onchange: move |e| { let v = e.checked(); set(Box::new(move |sp: &mut Spec| sp.compat = v)); } }
+                                "Reproduce SuperMix 2.1's non-adaptive rule for counts" }
+                        }
                     }
                     label { class: "k", "Convergence criterion" }
                     input { r#type: "text", value: "{o(\"converge\", \"0.0001\")}", oninput: move |e| { let v = e.value(); set(Box::new(move |sp: &mut Spec| sp.set_opt("converge", &v))); } }

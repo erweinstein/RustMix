@@ -115,7 +115,15 @@ pub fn fit(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> {
     if !spec.level3id.is_empty() && !spec.l3random.is_empty() {
         return fit3(spec, data, threads);
     }
-    fit2(spec, data, threads)
+    let mut f = fit2(spec, data, threads)?;
+    if spec.model.eq_ignore_ascii_case("count") && spec.opt("method").map(|m| m.eq_ignore_ascii_case("NADAP")).unwrap_or(false) && !spec.l2random.is_empty() {
+        f.warnings.push(if spec.compat {
+            "Non-adaptive quadrature by SuperMix 2.1's rule for count models (its points too close together, its weights adding to less than 1), to reproduce its results.".into()
+        } else {
+            "Non-adaptive quadrature: Gauss-Hermite points of the random effects' normal distribution. SuperMix 2.1 uses another rule for count models, so its -2lnL and estimates differ (by 0.08 in -2lnL on its ASPART example with 20 points); tick \"Reproduce SuperMix 2.1's non-adaptive rule\" in the Advanced tab to get its numbers.".into()
+        });
+    }
+    Ok(f)
 }
 
 // ------------------------------------------------------------------------------------------
@@ -479,19 +487,23 @@ pub fn fit2(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> 
         }
     }
     let adaptive = method != "NADAP";
-    let zeros_mu = vec![0.0; jn * qq];
-    let mut cent = (mu.clone(), cholv(&cv, jn, qq));
+    // SuperMix 2.1's non-adaptive rule for count models takes the Gauss-Hermite nodes x_i as points of
+    // the standard normal (without the factor sqrt(2)) and weights w_i exp(x_i^2) phi(x_i): the adaptive
+    // formula with centre 0 and scale 1/sqrt(2). Its weights don't sum to 1 (1/sqrt(2) with one point),
+    // so it is kept for `compat` only; binary, ordinal and nominal models use the usual rule in SuperMix too.
+    let na_scale = if !adaptive && spec.compat && spec.model.eq_ignore_ascii_case("count") { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+    // Non-adaptive nodes sit at chol(Phi) of the current estimates and, like the adaptive centres, are
+    // held fixed within a Newton step and moved after it (SuperMix's estimates are where the score with
+    // the nodes held is zero; moving them inside the line search stopped short with few points).
+    let na_cent = |theta: &[f64]| -> Option<(Vec<f64>, Vec<f64>)> {
+        let cl = rep_chol(&unvech(&theta[nf..], qq), jn)?.into_iter().map(|v| v * na_scale).collect::<Vec<f64>>();
+        Some((vec![0.0; jn * qq], cl))
+    };
+    let mut cent = if adaptive { (mu.clone(), cholv(&cv, jn, qq)) } else { na_cent(&th).ok_or("the starting variances aren't positive definite")? };
     let f = |free: &[f64], need: u8, cent: &(Vec<f64>, Vec<f64>)| -> Option<(Ev, Vec<f64>, Vec<f64>)> {
         let theta = pm.theta(free);
-        let cl_na;
-        let (m, cl): (&[f64], &[f64]) = if adaptive {
-            (&cent.0, &cent.1)
-        } else {
-            cl_na = rep_chol(&unvech(&theta[nf..], qq), jn)?;
-            (&zeros_mu, &cl_na)
-        };
         let d = data2(&family, &ch, &ds, &ptr, &w2, qq, &ch.c0, &ch.jv);
-        let r = glmm::total(&d, &theta, &gx, &gw, m, cl, need, threads).ok()?;
+        let r = glmm::total(&d, &theta, &gx, &gw, &cent.0, &cent.1, need, threads).ok()?;
         let g = if need >= 1 { pm.grad(&r.grad) } else { vec![] };
         let h = if need >= 2 { pm.hess(&r.hess) } else { Mat::zeros(0, 0) };
         Some((Ev { ll: r.ll, ll_units: r.ll_units, grad: g, hess: h }, r.mu, r.cov))
@@ -540,9 +552,10 @@ pub fn fit2(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> 
         let dmax = cand.iter().zip(&free).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
         free = cand;
         cur = new;
-        if adaptive {
-            cent = (cur.1.clone(), cholv(&cur.2, jn, qq));
-            if let Some(r) = f(&free, 2, &cent) {
+        let nc = if adaptive { Some((cur.1.clone(), cholv(&cur.2, jn, qq))) } else { na_cent(&pm.theta(&free)) };
+        if let Some(c) = nc {
+            if let Some(r) = f(&free, 2, &c) {
+                cent = c;
                 cur = r;
             }
         }

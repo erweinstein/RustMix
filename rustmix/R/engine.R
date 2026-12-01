@@ -151,6 +151,8 @@ smx_design <- function(spec, data) {
 #' Fit a SuperMix model for a categorical outcome
 #'
 #' @param spec A model specification (from \code{read_inp}, \code{read_mum} or built by hand).
+#'   \code{spec$compat <- TRUE} reproduces SuperMix 2.1 where its own rule is wrong: at present its
+#'   non-adaptive quadrature for count models (\code{Method=NADAP}; the internals document, 4.2).
 #' @param data A data frame; defaults to the data attached to \code{spec}, or the file named in
 #'   its \code{datafile} (read with the column names in \code{varnames}).
 #' @param threads Number of threads for the quadrature.
@@ -221,8 +223,16 @@ smx_fit <- function(spec, data = attr(spec, "data"), threads = 1L, trace = FALSE
   cholcov <- function(cv) unlist(lapply(seq_len(J), function(j) { m <- matrix(cv[(j - 1) * Q * Q + seq_len(Q * Q)], Q)
     l <- tryCatch(t(chol(m)), error = function(e) diag(sqrt(pmax(diag(m), 1e-8)), Q)); c(l) }))
   adaptive <- method != "NADAP"
-  cent <- if (adaptive) list(mu = mu, cl = cholcov(cv)) else NULL
-  centers <- function(theta) if (adaptive) cent else list(mu = numeric(J * Q), cl = rep(c(t(chol(.unvech(theta[nf + seq_len(np)], Q)))), J))
+  # SuperMix 2.1's non-adaptive rule for count models (spec$compat only): the Gauss-Hermite nodes taken as
+  # standard-normal points, weights w exp(x^2) phi(x), i.e. the adaptive formula with centre 0 and scale
+  # 1/sqrt(2); its weights don't sum to 1 (internals doc 4.2)
+  na_scale <- if (!adaptive && isTRUE(spec$compat) && identical(tolower(spec$model), "count")) 1 / sqrt(2) else 1
+  na_cent <- function(theta) list(mu = numeric(J * Q), cl = na_scale * rep(c(t(chol(.unvech(theta[nf + seq_len(np)], Q)))), J))
+  # Non-adaptive nodes sit at chol(Phi) of the current estimates and, like the adaptive centres, are held
+  # fixed within a Newton step and moved after it (as SuperMix does: its estimates are where the score
+  # with the nodes held is zero; moving the nodes inside the line search stopped short with few points)
+  cent <- if (adaptive) list(mu = mu, cl = cholcov(cv)) else na_cent(th)
+  centers <- function(theta) cent
   f <- function(free, need) {
     theta <- drop(pm$A %*% free + pm$b); ce <- centers(theta)
     r <- tryCatch(eng(theta, Q, ce$mu, ce$cl, need), error = function(e) NULL)
@@ -248,6 +258,7 @@ smx_fit <- function(spec, data = attr(spec, "data"), threads = 1L, trace = FALSE
     if (trace) cat(sprintf("%4d  %.6f  %.6f  %d\n", iter, -cur$ll, -new$ll, halves))
     dmax <- max(abs(nf_ - free)); free <- nf_; cur <- new
     if (adaptive) { cent <- list(mu = cur$mu, cl = cholcov(cur$cov)); cur <- f(free, 2) }
+    else { nc <- tryCatch(na_cent(drop(pm$A %*% free + pm$b)), error = function(e) NULL); if (!is.null(nc)) { cent <- nc; cur <- f(free, 2) } }
     if (dmax < conv || iter >= maxit) break
   }
   theta <- drop(pm$A %*% free + pm$b)
