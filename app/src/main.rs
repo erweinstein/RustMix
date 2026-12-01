@@ -533,7 +533,7 @@ fn App() -> Element {
         view: use_signal(|| 0),
         tab: use_signal(|| 0),
         page: use_signal(|| 0),
-        status: use_signal(|| "Open a spreadsheet (.ss3, .csv, .txt, .dat), a model setup (.mum) with its spreadsheet, or one of SuperMix's examples (File menu).".to_string()),
+        status: use_signal(|| "Open a data file (SuperMix .ss3, Excel .xlsx or .xls, OpenDocument .ods, SPSS .sav, Stata .dta, or .csv, .txt, .dat), a model setup (.mum) with its data, or one of SuperMix's examples (File menu).".to_string()),
         busy: use_signal(|| false),
         dialog: use_signal(|| 0),
         pending: use_signal(|| None),
@@ -633,7 +633,7 @@ fn App() -> Element {
                 if busy { span { class: "busy method", "Fitting\u{2026}" } }
                 button { class: "run", disabled: !have_data || busy, onclick: move |_| run_model(s), "Run" }
             }
-            input { id: "openfile", r#type: "file", multiple: true, accept: ".ss3,.csv,.txt,.dat,.mum,.inp", style: "display:none", onchange: open_file }
+            input { id: "openfile", r#type: "file", multiple: true, accept: ".ss3,.csv,.txt,.dat,.mum,.inp,.xlsx,.xlsm,.xls,.ods,.sav,.zsav,.dta", style: "display:none", onchange: open_file }
             main { class: "panes rm",
                 nav { class: "pane side", "aria-label": "Windows",
                     h2 { "Windows" }
@@ -1302,7 +1302,8 @@ fn Differences() -> Element {
                 li { "Scale estimation for count and binomial models prints SuperMix's \u{3c6} after each table of estimates. SuperMix uses the deviance for both choices; RustMix uses the Pearson chi-square when that is chosen." }
                 li { "Linear transforms (the Linear Transforms tab) give SuperMix's estimates and standard errors. For the population-average estimates of ordinal models SuperMix's standard errors of the transforms don't follow from its own covariance matrix; RustMix's do. A setup file whose grid has more rows than SuperMix's setup window reads (the Primer's suspend1) is read as it was filled in." }
                 li { "The unidimensional covariance pattern is fitted as correlated: SuperMix 2.1's continuous engine does the same, and its categorical engine rejects the pattern." }
-                li { "Not yet: the graphics, empirical Bayes estimates of three-level continuous models, and reading Excel, SPSS and Stata files (save them as .csv)." }
+                li { "Excel, OpenDocument, SPSS and Stata files are read directly (the first worksheet, with the names in the first row; SPSS's user-missing values and Stata's missing values become missing)." }
+                li { "Not yet: the graphics." }
             }
         }
     }
