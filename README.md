@@ -44,8 +44,11 @@ difference.
   its own estimates (the rest differ by 1e-4 in one survival model); where SuperMix is wrong (Poisson SE, negative
   binomial, nominal models with correlated effects) RustMix is correct and reproduces SuperMix with `compat`
   (see the analysis, 4.2).
-- **Next:** SuperMix-style output and results files, the Rust version of the linear engine (MEPS takes about 2 minutes in R), then
-  the app.
+- **Fit statistics, linear transforms and results files:** the statistics of the model without random effects
+  (likelihood-ratio and Pearson chi-squares, including SuperMix's forms for counts, binomial, ordinal and nominal
+  outcomes), scale estimates, SuperMix's TESTING OF TRANSFORMS tables (also from the setup file's Linear Transforms
+  grid), and the results files of categorical and two-level continuous models in SuperMix's layouts.
+- **Next:** the graphics, EB estimates of three-level continuous models, and reading Excel, SPSS and Stata files.
 
 ## Layout
 
