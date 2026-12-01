@@ -1,5 +1,5 @@
 Generated test files for `rustmix-core`'s readers of other programs' data files (five made-up rows).
-The SPSS and Excel files are kept here. The Stata files are not kept in the repository; to make them:
+They were made with these scripts (the SPSS and Excel files with haven's `write_sav` and pandas' `to_excel`):
 
 ```r
 library(haven)
