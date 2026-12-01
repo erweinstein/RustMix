@@ -13,7 +13,7 @@ dump <- function(key, fit) {
   cat(sprintf("%-24s -2lnL %.6f\n", key, -2 * fit$ll))
 }
 ext <- system.file("extdata", package = "rustmix")
-for (nm in c("SCHIZX1", "aspart2", "reisby_ar1", "reisby_ma1", "tvb1")) {
+for (nm in c("SCHIZX1", "aspart2", "reisby_ar1", "reisby_nsar1", "reisby_ma1", "tvb1")) {
   sp <- read_inp(file.path(ext, paste0(nm, ".inp")))
   dat <- read_dat(sp, file.path(ext, sp$datafile))
   dump(paste0("inp_", nm), smx_fit(sp, dat))

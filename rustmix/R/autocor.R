@@ -7,8 +7,10 @@
 #   MA1     Omega_jj = 1 + theta^2, Omega_jk = -theta at lag 1, 0 beyond
 #   ARMA11  Omega_jj = g0, Omega_jk = g1 rho^(lag - 1), divided by 1 - rho^2, with
 #           g0 = 1 + theta^2 - 2 rho theta and g1 = (1 - rho theta)(rho - theta)
-#   NSAR1   Var(e_j) = sigma^2 sum_{m < s_j} rho^(2m) with s_j = t_j - t_min + 1 (zero variance
-#           one time point before the first), Cov(e_j, e_k) = rho^(t_k - t_j) Var(e_j) for t_k >= t_j
+#   NSAR1   over each unit's own occasions in time order: v_1 = 1 at its first occasion,
+#           v_j = 1 + rho^(2 (t_j - t_(j-1))) v_(j-1), and Omega_jk = rho^|t_j - t_k| v_min(j,k)
+#           (an AR(1) process started at the unit's first occasion, with one disturbance per
+#           observed occasion; SuperMix's form, which reproduces its -2lnL and estimates)
 #   GENERAL Toeplitz: Omega_jk = rho_lag (rho_0 = 1), as many lags as starting values
 # sigma^2 is the variance of the disturbances (SuperMix's "Residual variance"). Estimation is by
 # maximum likelihood with Fisher scoring on (Phi(2), sigma^2, alpha); AutoCor=Fixed holds alpha at
@@ -21,9 +23,11 @@
     ma1 = { O <- matrix(0, n, n); O[lag == 0] <- 1 + a[1]^2; O[lag == 1] <- -a[1]; O },
     arma11 = { r <- a[1]; th <- a[2]; g0 <- 1 + th^2 - 2 * r * th; g1 <- (1 - r * th) * (r - th)
                O <- ifelse(lag == 0, g0, g1 * r^pmax(lag - 1, 0)); O / (1 - r^2) },
-    nsar1 = { s <- t - tmin + 1; v <- vapply(s, function(k) sum(a[1]^(2 * (seq_len(k) - 1))), 0)
+    nsar1 = { o <- order(t); ts <- t[o]; v <- numeric(n); v[1] <- 1
+              if (n > 1) for (j in 2:n) v[j] <- 1 + a[1]^(2 * (ts[j] - ts[j - 1])) * v[j - 1]
+              vt <- numeric(n); vt[o] <- v
               lo <- outer(seq_len(n), seq_len(n), function(i, j) ifelse(t[i] <= t[j], i, j))
-              matrix(v[lo], n, n) * a[1]^lag },
+              matrix(vt[lo], n, n) * a[1]^lag },
     general = { r <- c(1, a); O <- matrix(0, n, n); ok <- lag < length(r); O[ok] <- r[lag[ok] + 1]; O },
     stop("unknown error form: ", form))
 }

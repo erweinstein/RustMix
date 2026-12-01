@@ -534,13 +534,15 @@ fn omega(form: &str, a: &[f64], t: &[f64], tmin: f64) -> Mat {
             }
         }
         "nsar1" => {
-            let v: Vec<f64> = t
-                .iter()
-                .map(|tt| {
-                    let s = (tt - tmin + 1.0).round() as i64;
-                    (0..s.max(0)).map(|m| a[0].powi(2 * m as i32)).sum()
-                })
-                .collect();
+            // SuperMix's form: an AR(1) process started at the unit's own first occasion, with one
+            // disturbance per observed occasion: v = 1 there, then v_j = 1 + rho^(2 gap) v_(j-1)
+            let _ = tmin;
+            let mut ord: Vec<usize> = (0..n).collect();
+            ord.sort_by(|&i, &j| t[i].partial_cmp(&t[j]).unwrap_or(std::cmp::Ordering::Equal));
+            let mut v = vec![0.0; n];
+            for (k, &i) in ord.iter().enumerate() {
+                v[i] = if k == 0 { 1.0 } else { 1.0 + a[0].powf(2.0 * (t[i] - t[ord[k - 1]])) * v[ord[k - 1]] };
+            }
             for i in 0..n {
                 for j in 0..n {
                     let lo = if t[i] <= t[j] { i } else { j };

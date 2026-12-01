@@ -105,6 +105,11 @@ fn reisby_autocorrelated() {
     let f = fit::fit(&sp, &d, 1).unwrap();
     check("inp_reisby_ma1", &f, 1e-5);
     dev_close(&f, 2209.317, 1e-3);
+    // non-stationary AR(1), SuperMix's form (the recursion over each person's own occasions)
+    let (sp, d) = load_inp("reisby_nsar1");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    check("inp_reisby_nsar1", &f, 1e-5);
+    dev_close(&f, 2207.441, 1e-3);
 }
 
 #[test]

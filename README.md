@@ -33,8 +33,8 @@ difference.
 - **Continuous outcomes** (two- and three-level linear mixed models by Fisher scoring): −2lnL matches SuperMix
   on the Reisby, TVSFP, NESARC, Vonesh and MEPS examples.
 - **Autocorrelated level-1 errors** in two-level continuous models (stationary AR(1), MA(1), ARMA(1,1),
-  non-stationary AR(1), Toeplitz): AR(1) and MA(1) match SuperMix 2.1 exactly; SuperMix's non-stationary AR(1)
-  likelihood isn't reproduced yet (see the analysis, section 5).
+  non-stationary AR(1), Toeplitz): AR(1), non-stationary AR(1) and MA(1) match SuperMix 2.1
+  exactly (its non-stationary AR(1) runs over each person's own occasions; see the analysis, section 5).
 - **Three-level categorical models** (nested adaptive quadrature): binary and ordinal models match SuperMix 2.1;
   nominal models with the independent pattern fit SuperMix's shared-effect model (see the analysis, 4.4).
 - **Next:** SuperMix-style output and results files,
