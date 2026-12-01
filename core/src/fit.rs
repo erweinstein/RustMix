@@ -121,6 +121,17 @@ impl Fit {
 /// Fit the model a specification describes, to `data`
 pub fn fit(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> {
     let mut f = fit_model(spec, data, threads)?;
+    // SuperMix 2.1 with a scale choice for binomial outcomes: the standard errors of the model
+    // without random effects are multiplied by (its Pearson chi-square / (N - free parameters))^(1/4)
+    if spec.compat && spec.model == "binary" && f.design.nt.iter().any(|n| *n > 1.0) && matches!(spec.scale.as_deref(), Some("deviance" | "pearson")) {
+        let d = f.design.n() as f64 - f.nfree as f64;
+        if let Some(f0) = f.fixed0.as_mut() {
+            if d > 0.0 {
+                let k = (f0.pearson / d).max(0.0).powf(0.25);
+                f0.se.iter_mut().for_each(|s| *s *= k);
+            }
+        }
+    }
     let uni = [&spec.cov2pattype, &spec.cov3pattype].iter().any(|t| t.as_deref().map(|t| t.to_lowercase().starts_with("unidim")).unwrap_or(false));
     if uni {
         f.warnings.push(if spec.model == "continuous" {
@@ -439,7 +450,7 @@ pub fn fit2(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> 
         glmm::total(&d, t, &gx, &gw, &empty, &empty, need, threads).ok().map(|r| (r.ll, r.grad, r.hess))
     };
     let (t0, ll0, v0, it0) = newton_fixpat(&f0, &th0, &fix_codes(spec, nf)?, conv, maxit)?;
-    let pearson = pearson_chi(famc, link, alpha, &ch, &ds, &t0);
+    let pearson = pearson_chi(famc, link, alpha, &ch, &ds, &t0, spec.compat);
     let (lr, ll_print) = count_gof(famc, link, alpha, &ch, &ds, &t0).map(|(d, l)| (d, l.unwrap_or(ll0))).unwrap_or((-2.0 * ll0, ll0));
     let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson, lr, ll_print };
     // 2. starting values for the variance components
@@ -1197,7 +1208,7 @@ fn count_gof(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: &[
     Some((dev, (fam == Fam::Poisson).then_some(ll)))
 }
 
-fn pearson_chi(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: &[f64]) -> f64 {
+fn pearson_chi(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: &[f64], compat: bool) -> f64 {
     let eta = lin_pred(fam, ch, ds, th);
     let mut s = 0.0;
     for (i, e) in eta.iter().enumerate() {
@@ -1207,7 +1218,13 @@ fn pearson_chi(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: 
                 let p = link_cdf(link, e[0]).clamp(1e-12, 1.0 - 1e-12);
                 let nt = ds.nt[i];
                 let y = ch.y[i];
-                (y - nt * p).powi(2) / (nt * p * (1.0 - p))
+                if compat {
+                    // SuperMix 2.1 for binomial outcomes: n (y - p)^2 / (p (1 - p)), the count y compared
+                    // with the probability (the usual form for Bernoulli outcomes)
+                    nt * (y - p).powi(2) / (p * (1.0 - p))
+                } else {
+                    (y - nt * p).powi(2) / (nt * p * (1.0 - p))
+                }
             }
             Fam::Poisson => {
                 let mu = e[0].exp();
@@ -1792,7 +1809,7 @@ pub fn fit_nominal_shared(spec: &Spec, data: &Dataset, threads: usize) -> Result
         glmm::total(&d, t, &gx, &gw, &empty, &empty, need, threads).ok().map(|r| (r.ll, r.grad, r.hess))
     };
     let (t0, ll0, v0, it0) = newton_fixpat(&f0, &th0, &fix_codes(spec, nf)?, conv, maxit)?;
-    let pearson = pearson_chi(famc, link, 1.0, &ch, &ds, &t0);
+    let pearson = pearson_chi(famc, link, 1.0, &ch, &ds, &t0, spec.compat);
     let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson, lr: -2.0 * ll0, ll_print: ll0 };
     let mut u = t0.clone();
     u.extend(vec![0.5; np2 + np3]);

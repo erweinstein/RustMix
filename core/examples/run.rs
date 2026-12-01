@@ -24,6 +24,8 @@ fn main() {
         let d = data::read_dat(&String::from_utf8_lossy(&std::fs::read(path).unwrap()), &sp.varnames).unwrap();
         (sp, d)
     };
+    let mut sp = sp;
+    sp.compat = std::env::var("RUSTMIX_COMPAT").is_ok(); // SuperMix 2.1's rules where it is wrong
     let t = std::time::Instant::now();
     let f = fit::fit(&sp, &d, 4).unwrap();
     eprintln!("fitted in {:.2}s", t.elapsed().as_secs_f64());

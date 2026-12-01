@@ -474,6 +474,13 @@ pub fn fit_linear(spec: &Spec, data: &Dataset) -> Result<Fit, String> {
         fit.eb_mean = m;
         fit.eb_cov = c;
     }
+    if three && q2 > 0 {
+        let (m2, c2, m3, c3) = eb_linear3(&ds, &z1, &lev2, &top, &fit.theta, p0, q2, q3, spec.compat);
+        fit.eb_mean = m2;
+        fit.eb_cov = c2;
+        fit.eb3_mean = m3;
+        fit.eb3_cov = c3;
+    }
     fit.design = ds;
     Ok(fit)
 }
@@ -531,6 +538,106 @@ fn eb_linear(ds: &Design, z1: &[Vec<f64>], lev2: &[usize], theta: &[f64], p0: us
         i = e;
     }
     (mo, co)
+}
+
+/// three-level models: the level-2 and level-3 units' empirical Bayes means and posterior
+/// covariances from the joint posterior of (v3, v2_1, ..., v2_J) in each level-3 unit (v2_j's
+/// marginalized over v3), by the Schur complement over the level-2 units
+#[allow(clippy::too_many_arguments)]
+fn eb_linear3(ds: &Design, z1: &[Vec<f64>], lev2: &[usize], top: &[usize], theta: &[f64], p0: usize, q2: usize, q3: usize, compat: bool) -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
+    let n = ds.y.len();
+    let q1 = z1.len();
+    let (n3, n2) = (q3 * (q3 + 1) / 2, q2 * (q2 + 1) / 2);
+    let phi3 = unvech(&theta[p0..p0 + n3], q3);
+    let phi2 = unvech(&theta[p0 + n3..p0 + n3 + n2], q2);
+    let phi1 = unvech(&theta[p0 + n3 + n2..p0 + n3 + n2 + q1 * (q1 + 1) / 2], q1);
+    let (p2i, p3i) = (phi2.safe_inv(), phi3.safe_inv());
+    let jn = lev2.last().map(|x| x + 1).unwrap_or(0);
+    let kn = top.last().map(|x| x + 1).unwrap_or(0);
+    let (mut m2, mut c2) = (vec![0.0; jn * q2], vec![0.0; jn * q2 * q2]);
+    let (mut m3, mut c3) = (vec![0.0; kn * q3], vec![0.0; kn * q3 * q3]);
+    let mut i = 0;
+    while i < n {
+        let k = top[i];
+        let mut e = i;
+        while e < n && top[e] == k {
+            e += 1;
+        }
+        // per level-2 unit: A = Phi2^-1 + Z2'R^-1 Z2, B = Z2'R^-1 Z3, a = Z2'R^-1 r; and the Z3 sums
+        let mut units: Vec<(usize, Mat, Mat, Vec<f64>)> = Vec::new();
+        let mut h3 = p3i.clone();
+        let mut g3 = vec![0.0; q3];
+        let mut t = i;
+        while t < e {
+            let j = lev2[t];
+            let mut u = t;
+            while u < e && lev2[u] == j {
+                u += 1;
+            }
+            let mut a = p2i.clone();
+            let mut bm = Mat::zeros(q2, q3);
+            let mut av = vec![0.0; q2];
+            for s in t..u {
+                let mut r1 = 0.0;
+                for x in 0..q1 {
+                    for w in 0..q1 {
+                        r1 += z1[x][s] * phi1[(x, w)] * z1[w][s];
+                    }
+                }
+                let res = ds.y[s] - ds.off[s] - (0..p0).map(|f| ds.x[f][s] * theta[f]).sum::<f64>();
+                for r in 0..q2 {
+                    av[r] += ds.z2[r][s] * res / r1;
+                    for c in 0..q2 {
+                        a[(r, c)] += ds.z2[r][s] * ds.z2[c][s] / r1;
+                    }
+                    for c in 0..q3 {
+                        bm[(r, c)] += ds.z2[r][s] * ds.z3[c][s] / r1;
+                    }
+                }
+                for r in 0..q3 {
+                    g3[r] += ds.z3[r][s] * res / r1;
+                    for c in 0..q3 {
+                        h3[(r, c)] += ds.z3[r][s] * ds.z3[c][s] / r1;
+                    }
+                }
+            }
+            let ai = a.safe_inv();
+            // Schur complement: H3 -= B' A^-1 B, g3 -= B' A^-1 a
+            let aib = ai.mul(&bm);
+            let btaib = bm.t().mul(&aib);
+            let aia: Vec<f64> = (0..q2).map(|r| (0..q2).map(|c| ai[(r, c)] * av[c]).sum()).collect();
+            for r in 0..q3 {
+                g3[r] -= (0..q2).map(|c| bm[(c, r)] * aia[c]).sum::<f64>();
+                for c in 0..q3 {
+                    h3[(r, c)] -= btaib[(r, c)];
+                }
+            }
+            units.push((j, ai, aib, aia));
+            t = u;
+        }
+        let v3 = h3.safe_inv();
+        let mu3: Vec<f64> = (0..q3).map(|r| (0..q3).map(|c| v3[(r, c)] * g3[c]).sum()).collect();
+        for r in 0..q3 {
+            m3[k * q3 + r] = mu3[r];
+            for c in 0..q3 {
+                c3[k * q3 * q3 + r + c * q3] = v3[(r, c)];
+            }
+        }
+        // SuperMix 2.1 subtracts the term for v3's uncertainty (so its variances can be negative)
+        let sgn = if compat { -1.0 } else { 1.0 };
+        for (j, ai, aib, aia) in units {
+            // E[v2] = A^-1 (a - B mu3), Var(v2) = A^-1 + A^-1 B V3 B' A^-1
+            let extra = aib.mul(&v3).mul(&aib.t());
+            for r in 0..q2 {
+                m2[j * q2 + r] = aia[r] - (0..q3).map(|c| aib[(r, c)] * mu3[c]).sum::<f64>();
+                for c in 0..q2 {
+                    c2[j * q2 * q2 + r + c * q2] = ai[(r, c)] + sgn * extra[(r, c)];
+                }
+            }
+        }
+        i = e;
+    }
+    (m2, c2, m3, c3)
 }
 
 fn count_runs(run: &[usize]) -> Vec<usize> {
