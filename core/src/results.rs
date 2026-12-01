@@ -160,7 +160,36 @@ fn linear_files(fit: &Fit, stem: &str) -> Vec<(String, String)> {
     let mut out = vec![(format!("{stem}.EST"), crlf(&est))];
     // SuperMix's continuous engine: name.BA2, F15.2, I10, G15.5, G15.5, 2X, A16 per unit and effect
     let q = fit.q;
-    if q > 0 && !fit.eb_mean.is_empty() {
+    if q > 0 && !fit.eb_mean.is_empty() && fit.levels == 3 {
+        // three-level models: the level-2 units only, F15.2 (level-3 ID), F15.2 (level-2 ID),
+        // I8 (records), I8 (effect), G15.5, G15.5, 2X, A16
+        let mut ba2 = Vec::new();
+        let mut k = 0;
+        let mut left = fit.n_per3.first().copied().unwrap_or(0);
+        for (j, id) in fit.unit_ids.iter().enumerate() {
+            while left == 0 && k + 1 < fit.n_per3.len() {
+                k += 1;
+                left = fit.n_per3[k];
+            }
+            left = left.saturating_sub(1);
+            let id3 = fit.unit3_ids.get(k).copied().unwrap_or(0.0);
+            for r in 0..q {
+                ba2.push(format!("{:15.2}{:15.2}{:8}{:8}{}{}  {:<16}", id3, id, fit.n_per2.get(j).copied().unwrap_or(0), r + 1, fortran_g(fit.eb_mean[j * q + r], 15, 5), fortran_g(fit.eb_cov[j * q * q + r + r * q], 15, 5), fit.rnames[r]));
+            }
+        }
+        out.push((format!("{stem}.BA2"), crlf(&ba2)));
+        // and the level-3 units: name.BA3, F15.2, I10, G15.5, G15.5, 2X, A16
+        let q3 = fit.q3;
+        if q3 > 0 && !fit.eb3_mean.is_empty() {
+            let mut ba3 = Vec::new();
+            for (k, id) in fit.unit3_ids.iter().enumerate() {
+                for r in 0..q3 {
+                    ba3.push(format!("{:15.2}{:10}{}{}  {:<16}", id, r + 1, fortran_g(fit.eb3_mean[k * q3 + r], 15, 5), fortran_g(fit.eb3_cov[k * q3 * q3 + r + r * q3], 15, 5), fit.r3names[r]));
+                }
+            }
+            out.push((format!("{stem}.BA3"), crlf(&ba3)));
+        }
+    } else if q > 0 && !fit.eb_mean.is_empty() {
         let mut ba2 = Vec::new();
         for (j, id) in fit.unit_ids.iter().enumerate() {
             for r in 0..q {

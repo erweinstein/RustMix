@@ -311,3 +311,35 @@ fn continuous_results_files() {
         assert_eq!(a[55..], b[55..]);
     }
 }
+
+#[test]
+fn three_level_continuous_eb() {
+    // simulated 3-level data (30 level-3 units, level-2 units of 1, 4 and 10 records) run in
+    // SuperMix 2.1: name.BA2 has the level-2 units' EB means and posterior variances, name.BA3 the
+    // level-3 units'. SuperMix's level-2 variances subtract the term for the level-3 effect's
+    // uncertainty (so they can be negative); rustmix adds it unless `compat`.
+    let dir = root().join("core/tests/golden/eb3");
+    let mut sp = spec::read_inp(&text(&dir.join("l3.inp")));
+    let d = data::read_dat(&text(&dir.join("l3.dat")), &sp.varnames).unwrap();
+    let close = |ours: &str, sm: &str| {
+        let (a, b): (Vec<&str>, Vec<&str>) = (ours.lines().collect(), sm.lines().collect());
+        assert_eq!(a.len(), b.len());
+        for (x, y) in a.iter().zip(&b) {
+            assert_eq!(x.len(), y.len(), "{x}\n{y}");
+            let n = x.len() - 22;
+            let (u, v): (Vec<f64>, Vec<f64>) = (x[n - 30..n].split_whitespace().map(|w| w.parse().unwrap()).collect(), y[n - 30..n].split_whitespace().map(|w| w.parse().unwrap()).collect());
+            assert!(u.iter().zip(&v).all(|(p, q)| (p - q).abs() < 2e-4 * q.abs().max(0.05)), "{x}\n{y}");
+            assert_eq!(x[..n - 30], y[..n - 30]);
+        }
+    };
+    sp.compat = true;
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let files = results::results_files(&f, "l3");
+    let get = |n: &str| files.iter().find(|x| x.0 == n).unwrap().1.replace('\r', "");
+    close(&get("l3.BA2"), &text(&dir.join("l3.BA2")).replace('\r', ""));
+    close(&get("l3.BA3"), &text(&dir.join("l3.BA3")).replace('\r', ""));
+    // the correct variances are larger, never negative
+    sp.compat = false;
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    assert!(f.eb_cov.iter().all(|v| *v > 0.0));
+}
