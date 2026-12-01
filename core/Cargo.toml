@@ -1,0 +1,16 @@
+[package]
+name = "rustmix-core"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "RustMix's computations without R: SuperMix's files, and mixed-effects models for categorical and continuous outcomes"
+
+[lib]
+name = "rustmix_core"
+
+[dependencies]
+rayon = { version = "1.10", optional = true }
+
+[features]
+default = []
+parallel = ["rayon"]

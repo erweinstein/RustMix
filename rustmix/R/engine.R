@@ -164,7 +164,9 @@ smx_fit <- function(spec, data = attr(spec, "data"), threads = 1L, trace = FALSE
     if (!is.null(spec$autocor) && spec$autocor != "none") return(smx_fit_linear_ar(spec, data, trace = trace))
     return(smx_fit_linear(spec, data, threads = threads, trace = trace))
   }
-  if (length(spec$level3id)) stop("three-level models for categorical outcomes are not implemented yet")
+  if (identical(spec$model, "nominal") && identical(.or(spec$cov2pattype, "correlated"), "independent") && length(spec$l2random))
+    return(.fit_nominal_shared(spec, data, threads = threads, trace = trace))
+  if (length(spec$level3id) && length(spec$l3random)) return(.fit3(spec, data, threads = threads, trace = trace))
   fam <- .family_of(spec); ds <- smx_design(spec, data)
   if (fam == "nbin" && .or(spec$dispersion, 1) <= 0) fam <- "poisson"
   ch <- .channels(fam, ds, spec)

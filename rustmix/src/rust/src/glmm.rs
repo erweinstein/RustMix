@@ -61,7 +61,7 @@ pub fn unvech(phi: &[f64], q: usize) -> Vec<f64> {
 
 /// log density of N(0, Phi) at v (minv = Phi^-1, ldet = log|Phi|), its gradient with respect to
 /// the vech elements and (if wanted) their Hessian
-fn log_g(v: &[f64], minv: &[f64], ldet: f64, q: usize, pairs: &[(usize, usize)], want_h: bool, g: &mut [f64], h: &mut [f64]) -> f64 {
+pub fn log_g(v: &[f64], minv: &[f64], ldet: f64, q: usize, pairs: &[(usize, usize)], want_h: bool, g: &mut [f64], h: &mut [f64]) -> f64 {
     let mut u = vec![0.0; q];
     for r in 0..q {
         let mut s = 0.0;

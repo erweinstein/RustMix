@@ -127,7 +127,7 @@ Linear predictor: η = x′β + z′v (+ log offset), with v ~ N(0, Φ) at level
    - ICC for logistic models: σ²/(σ² + π²/3).
 8. **Population-average estimates.**
    - For a Poisson random-intercept model: β₀ + σ²/2 (−1.7127 + 0.4775/2 = −1.4740), with the other coefficients unchanged and the SE by the delta method.
-   - For binary and ordinal models, SuperMix uses the marginalization of Hedeker, du Toit, Demirtas & Gibbons (Biometrics, 2018): marginal probabilities from integrating over the random effects, then least squares of their logits on X. Recomputing it this way gives 3.5461, −0.0575, −1.0536 and −0.5955 against SuperMix's 3.5427, −0.0546, −1.0503 and −0.5964 (NIMH binary). **Still open**: weighted least squares, unique rows and other numbers of points don't close the gap.
+   - For binary and ordinal models, SuperMix uses the marginalization of Hedeker, du Toit, Demirtas & Gibbons (Biometrics, 2018): marginal probabilities from integrating over the random effects, then least squares of their logits on X. Recomputing it this way gives 3.5461, −0.0575, −1.0536 and −0.5955 against SuperMix's 3.5427, −0.0546, −1.0503 and −0.5964 (NIMH binary). **Still open**: weighted least squares, unique rows and other numbers of points don't close the gap. A test with an intercept-only model (simulated, 300 units of 6, β₀ −0.160728, σ² 3.728703, ADAP 20 points) shows that the integral itself differs: SuperMix's population-average intercept is −0.0969, the exact marginal logit is −0.0994 (20-point Gauss-Hermite −0.0994, 10-point −0.0990), averaging the units' EB-based probabilities gives −0.1128 and their posterior-predictive probabilities −0.1019; −0.0969 corresponds to σ² = 4.06 in the exact integral. The computation sits in `mixrega.exe` near the diagnostic "BETA_PopAve" (function chunk 0x140090f7c, which calls a sweep routine at 0x1400a6150); not decoded yet.
 
 ### 4.3 Checks against SuperMix (two-level models)
 
@@ -151,6 +151,19 @@ All 2-level categorical examples are fitted with rustmix's Rust engine and compa
 - **Not matched: non-adaptive quadrature (`NADAP`)**, on ASPART with 20 points.
   - SuperMix gives 406.349, which is close to the exact 406.356. Plain 20-point Gauss-Hermite over N(0, Φ) gives 406.268 at the same estimates.
   - So SuperMix's non-adaptive rule isn't plain Gauss-Hermite against the prior. **Still open.**
+
+### 4.4 Three-level models (checked Nov 30)
+
+- **Likelihood:** f(y_k) = ∫ g(v₃; Φ₃) ∏_j [∫ g(v₂; Φ₂) ∏_i f(y_kji | v₂, v₃) dv₂]^{w₂} dv₃ (Manual 10.3), by nested quadrature. rustmix (`src/rust/src/glmm3.rs`) uses nested adaptive Gauss-Hermite quadrature: outer nodes at each level-3 unit's posterior mean and covariance, inner nodes at each level-2 unit's marginal posterior mean and covariance, with the exact gradient and Hessian by Louis' identity at both levels. A trial point's nodes are re-centred before its likelihood is compared (with nodes left at the previous point's posterior, a 10-point rule was several units off when Φ₂ was nearly singular).
+- **Estimation:** starting values from the two-level model without the level-3 effects; quasi-Newton (`nlminb`) on the fixed effects and the Cholesky factors of Φ₂ and Φ₃; then Newton-Raphson on Φ (with Levenberg-Marquardt damping when the Hessian isn't negative definite) for the SEs.
+- **Checks** (TVSFP data: 1,600 students in 135 classes in 28 schools; our setups, run in SuperMix 2.1):
+  - binary logistic, random intercepts at both levels (15 points): −2lnL 2055.70206 in both, every estimate and SE as printed.
+  - ordinal logistic, the same random part: 4229.17617 against SuperMix's 4229.17623 (SuperMix stops 6 × 10⁻⁵ short), estimates and SEs as printed.
+  - binary probit with a random intercept and PreTHKS slope at level 2 (10 points): rustmix 2053.89760, SuperMix 2053.90082, estimates to 10⁻⁴. Φ₂ is nearly singular (correlation 0.97 in SuperMix, 0.999 in rustmix), and the variance SEs differ (SuperMix 0.0203, 0.0048, 0.0051; rustmix 0.0325, 0.0029, 0.0126); near that boundary they are poorly determined. Newton steps on Φ from the two-level start run into a second, lower maximum near the boundary (2054.20); the Cholesky stage avoids it.
+- **Nominal models with the independent pattern are a different model.** With `Cov2PatType=Independent` (and `Cov3PatType`), SuperMix doesn't give each category its own independent effect: each random term has one effect per unit, θ ~ N(0, 1), shared by all categories with a category-specific scale, η_ijc = x′β_c + Σ_r z_r t_rc θ_jr (Hedeker's MIXNO formulation). It prints t_rc² as "intercept1/intercept1" and so on, with zero covariances, although the categories' effects are perfectly correlated. Found on the Manual's NHIS example: at SuperMix's estimates, the independent-effects likelihood is 14,892 (adaptive) where SuperMix prints 14,452.04747; the shared-effect likelihood gives 14,452.05 exactly.
+  - SuperMix's deviance for these models is the **non-adaptive** 8-point value even with `Method=ADAP` (adaptive evaluation at the same estimates gives 14,438.5 at two levels and 14,724.7 at three).
+  - rustmix (`.fit_nominal_shared()`) fits this model by non-adaptive quadrature, as SuperMix computes it: two levels (NHIS without strata, unweighted) 14,452.04746 against 14,452.04747, scales² 4.8819, 3.4534, 1.5200 (SE 0.4285, 0.2786, 0.1630) against 4.8827, 3.4539, 1.5202 (0.4285, 0.2787, 0.1630). Three levels (the Manual's NIHS1, weighted): rustmix 14,733.249, SuperMix 14,733.410 (SuperMix's estimates give 14,733.41 under the same rule, so it stops short), in 6 minutes on 2 cores; SuperMix took 44 s.
+  - With `Correlated`, SuperMix fits the full q(C − 1)-dimensional covariance matrix, and rustmix matches it (two-level NHIS: 14,259.20 in both).
 
 ## 5. The continuous engine (mixregb)
 
@@ -201,7 +214,7 @@ All 2-level categorical examples are fitted with rustmix's Rust engine and compa
 
 - The non-adaptive quadrature rule (4.3).
 - The exact population-average computation for binary, ordinal and nominal models (4.2).
-- The 3-level categorical models (nested adaptive quadrature: how SuperMix centres the level-2 nodes within each level-3 node).
+- Three-level categorical models: SuperMix's exact centring of the inner nodes (rustmix matches its −2lnL to 10⁻⁴ or does better; 4.4).
 - The continuous engine's starting-value stage, the non-stationary AR(1) likelihood and the Toeplitz form, the `cbctot` setups, and gamma and inverse-Gaussian outcomes (which engine; scale estimation, Manual Table 10.2).
 - The `[Transforms]` tables in `.mum` files.
 - The scale options (`Scale=deviance/pearson`) for binomial and Poisson models.
