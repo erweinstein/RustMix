@@ -17,6 +17,11 @@ pub struct Fixed0 {
     pub ll: f64,
     pub iter: usize,
     pub pearson: f64,
+    /// what SuperMix prints as its likelihood-ratio chi-square and log-likelihood: -2 lnL and lnL,
+    /// except for counts, where they are the deviance against the saturated model and the
+    /// log-likelihood without the terms in y alone
+    pub lr: f64,
+    pub ll_print: f64,
 }
 
 /// Population-average estimates (marginalized fixed effects) with delta-method standard errors
@@ -422,7 +427,8 @@ pub fn fit2(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> 
     };
     let (t0, ll0, v0, it0) = newton_fixpat(&f0, &th0, &fix_codes(spec, nf)?, conv, maxit)?;
     let pearson = pearson_chi(famc, link, alpha, &ch, &ds, &t0);
-    let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson };
+    let (lr, ll_print) = count_gof(famc, link, alpha, &ch, &ds, &t0).map(|(d, l)| (d, l.unwrap_or(ll0))).unwrap_or((-2.0 * ll0, ll0));
+    let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson, lr, ll_print };
     // 2. starting values for the variance components
     let mut start = t0.clone();
     start.extend(vech(&Mat::diag(&vec![0.1; qq])));
@@ -1140,6 +1146,44 @@ fn lin_pred(fam: Fam, ch: &Channels, ds: &Design, th: &[f64]) -> Vec<Vec<f64>> {
     out
 }
 
+/// count and binomial models without random effects: SuperMix's likelihood-ratio chi-square (the deviance,
+/// 2 sum w [y ln(y/mu) - (y - mu)] for Poisson outcomes, 2 sum w [y ln(y/mu) - (y + 1/a) ln((1 + a y)/(1 + a mu))]
+/// for the negative binomial) and, for Poisson outcomes, its log-likelihood sum w (y ln mu - mu),
+/// without the ln y! terms (for the negative binomial SuperMix prints the full log-likelihood)
+fn count_gof(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: &[f64]) -> Option<(f64, Option<f64>)> {
+    if fam == Fam::Binary && ds.nt.iter().any(|n| *n > 1.0) {
+        // binomial outcomes: the deviance 2 sum w [y ln(y / (n p)) + (n - y) ln((n - y) / (n (1 - p)))]
+        let eta = lin_pred(fam, ch, ds, th);
+        let mut dev = 0.0;
+        for (i, e) in eta.iter().enumerate() {
+            let p = link_cdf(link, e[0]).clamp(1e-300, 1.0 - 1e-16);
+            let (y, n) = (ch.y[i], ds.nt[i]);
+            let t = |a: f64, b: f64| if a > 0.0 { a * (a / b).ln() } else { 0.0 };
+            dev += ds.w1[i] * 2.0 * (t(y, n * p) + t(n - y, n * (1.0 - p)));
+        }
+        return Some((dev, None));
+    }
+    if !matches!(fam, Fam::Poisson | Fam::NegBin) {
+        return None;
+    }
+    let eta = lin_pred(fam, ch, ds, th);
+    let (mut dev, mut ll) = (0.0, 0.0);
+    for (i, e) in eta.iter().enumerate() {
+        let w = ds.w1[i];
+        let y = ds.y[i];
+        let mu = e[0].exp();
+        let ylog = |a: f64| if y > 0.0 { y * (y / a).ln() } else { 0.0 };
+        if fam == Fam::Poisson {
+            dev += w * 2.0 * (ylog(mu) - (y - mu));
+            ll += w * (y * e[0] - mu);
+        } else {
+            let a = alpha;
+            dev += w * 2.0 * (ylog(mu) - (y + 1.0 / a) * ((1.0 + a * y) / (1.0 + a * mu)).ln());
+        }
+    }
+    Some((dev, (fam == Fam::Poisson).then_some(ll)))
+}
+
 fn pearson_chi(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: &[f64]) -> f64 {
     let eta = lin_pred(fam, ch, ds, th);
     let mut s = 0.0;
@@ -1736,7 +1780,7 @@ pub fn fit_nominal_shared(spec: &Spec, data: &Dataset, threads: usize) -> Result
     };
     let (t0, ll0, v0, it0) = newton_fixpat(&f0, &th0, &fix_codes(spec, nf)?, conv, maxit)?;
     let pearson = pearson_chi(famc, link, 1.0, &ch, &ds, &t0);
-    let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson };
+    let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson, lr: -2.0 * ll0, ll_print: ll0 };
     let mut u = t0.clone();
     u.extend(vec![0.5; np2 + np3]);
     let mut iters = 0usize;

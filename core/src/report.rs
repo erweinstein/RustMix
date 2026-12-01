@@ -117,11 +117,12 @@ fn or_table(fit: &Fit, th: &[f64], se: &[f64]) -> String {
     if !(logit || count) {
         return String::new();
     }
-    let what = if count { "Event Rate Ratio" } else { "Odds Ratio" };
-    let mut s = format!("\n\n        {what} and 95% {what} Confidence Intervals\n\n");
+    // SuperMix's headings: "Odds Ratio and 95% Odds Ratio ..." but "Event Rate Ratio and 95% Event Rate ..."
+    let (what, col, ind) = if count { ("Event Rate Ratio", "Event Rate", "      ") } else { ("Odds Ratio", "Odds Ratio", "        ") };
+    let mut s = format!("\n\n{ind}{what} and 95% {col} Confidence Intervals\n\n");
     s += "                                                                Bounds\n";
-    s += &format!("    Parameter              Estimate   {:>16}      Lower       Upper\n", what);
-    s += &format!("    ---------              --------   {:>16}      -----       -----\n", "-".repeat(what.len()));
+    s += &format!("    Parameter              Estimate   {:>16}      Lower       Upper\n", col);
+    s += &format!("    ---------              --------   {:>16}      -----       -----\n", "-".repeat(col.len()));
     for (h, ks) in blocks(fit) {
         if !h.is_empty() {
             s += &format!("    {h}\n    {}\n", "-".repeat(h.len()));
@@ -284,7 +285,8 @@ fn categorical(fit: &Fit, stem: &str, when: &str) -> String {
         let n = ds.n() as f64;
         let k0 = f0.theta.len();
         let df = ds.n() - k0;
-        let dev = -2.0 * f0.ll;
+        let dev = f0.lr;
+        let ll0 = f0.ll_print;
         s += "\n\n\n";
         s += &boxed(&["Results for the model without any random effects"], 5);
         s += "\n                        Goodness of fit statistics\n\n";
@@ -292,11 +294,12 @@ fn categorical(fit: &Fit, stem: &str, when: &str) -> String {
         s += "    ---------                                    -----          --          -----\n";
         s += &format!("    {:<36}{:14.4}{:12}{:15.4}\n", "Likelihood Ratio Chi-square", dev, df, dev / df as f64);
         s += &format!("    {:<36}{:14.4}{:12}{:15.4}\n", "Pearson Chi-square", f0.pearson, df, f0.pearson / df as f64);
-        s += &format!("    {:<36}{:14.4}\n", "Log Likelihood", f0.ll);
-        s += &format!("    {:<36}{:14.4}\n", "Akaike Information Criterion", dev + 2.0 * k0 as f64);
-        s += &format!("    {:<36}{:14.4}\n\n\n", "Schwarz Criterion", dev + k0 as f64 * n.ln());
+        s += &format!("    {:<36}{:14.4}\n", "Log Likelihood", ll0);
+        s += &format!("    {:<36}{:14.4}\n", "Akaike Information Criterion", -2.0 * ll0 + 2.0 * k0 as f64);
+        s += &format!("    {:<36}{:14.4}\n\n\n", "Schwarz Criterion", -2.0 * ll0 + k0 as f64 * n.ln());
         s += &est_table(fit, &f0.theta, &f0.se);
         s += &or_table(fit, &f0.theta, &f0.se);
+        s += &scale_note(fit);
         s += "    \n";
     }
     let meth = match fit.method.as_str() {
@@ -318,6 +321,7 @@ fn categorical(fit: &Fit, stem: &str, when: &str) -> String {
     s += &format!("    {:<29}{:16.5}\n\n\n", "Schwarz Criterion", dev + k * (ds.n() as f64).ln());
     s += &est_table(fit, &fit.theta, &fit.se);
     s += &or_table(fit, &fit.theta, &fit.se);
+    s += &scale_note(fit);
     let nf = fit.nf;
     let mut off = nf;
     let levels: Vec<(usize, usize, &Vec<String>)> = if fit.levels == 3 { vec![(2, fit.q, &fit.rnames), (3, fit.q3, &fit.r3names)] } else { vec![(2, fit.q, &fit.rnames)] };
@@ -615,4 +619,29 @@ fn transforms_section(fit: &Fit) -> String {
         s += &format!("\n Note: {n}\n");
     }
     s
+}
+
+/// `Scale=deviance` or `Scale=pearson` (count and binomial models): SuperMix prints
+/// phi = sqrt(chi-square / d) after each table of estimates, with the chi-square of the model
+/// without random effects and d = N - the model's number of free parameters (Manual 10.2.10), and
+/// doesn't change the standard errors. SuperMix 2.1 uses the likelihood-ratio chi-square for both
+/// options; rustmix uses the Pearson chi-square when asked for it, unless `compat`.
+pub fn scale_phi(fit: &Fit) -> Option<(f64, bool)> {
+    let sc = fit.spec.scale.as_deref()?.to_lowercase();
+    if !(sc == "deviance" || sc == "pearson") || !(fit.spec.model == "count" || fit.spec.model == "binary") {
+        return None;
+    }
+    let f0 = fit.fixed0.as_ref()?;
+    let pearson = sc == "pearson";
+    let stat = if pearson && !fit.spec.compat { f0.pearson } else { f0.lr };
+    let d = fit.design.n() as f64 - fit.nfree as f64;
+    (d > 0.0).then(|| ((stat / d).max(0.0).sqrt(), pearson))
+}
+
+fn scale_note(fit: &Fit) -> String {
+    match scale_phi(fit) {
+        None => String::new(),
+        Some((phi, true)) => format!("    SCALE{:>18.4}\n\n\n Note: The scale parameter estimate is based on the Pearson Chi-square value\n       phi = Square Root of (The Pearson Chi-square value/degrees of freedom)\n", phi),
+        Some((phi, false)) => format!("    SCALE{:>18.4}\n\n\n Note: The scale parameter estimate is based on the Likelihood Ratio (LR) Chi-square\n       phi = Square Root of (The LR Chi-square value/degrees of freedom)\n", phi),
+    }
 }

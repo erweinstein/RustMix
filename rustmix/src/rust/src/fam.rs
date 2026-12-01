@@ -155,7 +155,9 @@ pub fn obs_ll(fam: &Family, y: f64, nt: f64, kind: u8, ch: &[f64], d: &mut [f64]
             let f = nt - y;
             d[0] = y * a1 + f * b1;
             dd[0] = y * a2 + f * b2;
-            (if y > 0.0 { y * lf } else { 0.0 }) + (if f > 0.0 { f * ls } else { 0.0 })
+            // with the binomial coefficient ln C(n, y), as SuperMix's -2lnL has it
+            let lc = if nt > 1.0 { ln_gamma(nt + 1.0) - ln_gamma(y + 1.0) - ln_gamma(f + 1.0) } else { 0.0 };
+            (if y > 0.0 { y * lf } else { 0.0 }) + (if f > 0.0 { f * ls } else { 0.0 }) + lc
         }
         Family::Ordinal(link) => match kind {
             ORD_LOW => {
