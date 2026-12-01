@@ -48,7 +48,10 @@ difference.
   (likelihood-ratio and Pearson chi-squares, including SuperMix's forms for counts, binomial, ordinal and nominal
   outcomes), scale estimates, SuperMix's TESTING OF TRANSFORMS tables (also from the setup file's Linear Transforms
   grid), and the results files of categorical and two-level continuous models in SuperMix's layouts.
-- **Next:** the graphics, EB estimates of three-level continuous models, and reading Excel, SPSS and Stata files.
+- **Graphs and other programs' data:** SuperMix's data-based and model-based graphs in the app (as SVG), and
+  Excel (.xlsx, .xls), OpenDocument, SPSS (.sav, .zsav) and Stata (.dta) data files.
+- **Still open:** the Pearson chi-square of censored ordinal models, and the last 1e-4 of one survival model's
+  population-average estimates (see the analysis, section 8).
 
 ## Layout
 
