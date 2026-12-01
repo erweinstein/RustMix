@@ -269,3 +269,22 @@ fn linear_transforms() {
     let (sp, _) = load_mum("examples/primer/Survival/suspend1.mum");
     assert_eq!(sp.transforms[1].thresh, vec![-1.0, 0.0, 1.0, 0.0]);
 }
+
+#[test]
+fn count_fit_statistics_and_scale() {
+    // SuperMix's statistics for the count model without random effects: the deviance as the
+    // likelihood-ratio chi-square and the log-likelihood without the ln y! terms (ASPART with offset)
+    let (mut sp, d) = load_inp("aspart2");
+    sp.scale = Some("pearson".into());
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let f0 = f.fixed0.as_ref().unwrap();
+    assert!((f0.lr - 244.2857).abs() < 2e-3 && (f0.ll_print + 96.1547).abs() < 2e-3, "LR {} lnL {}", f0.lr, f0.ll_print);
+    // phi = sqrt(chi-square / (N - free parameters)); SuperMix 2.1 takes the deviance for both choices
+    let (phi, _) = report::scale_phi(&f).unwrap();
+    assert!((phi - (f0.pearson / 115.0).sqrt()).abs() < 1e-9);
+    sp.compat = true;
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let (phi, _) = report::scale_phi(&f).unwrap();
+    assert!((phi - 1.4575).abs() < 1e-4, "SuperMix's SCALE 1.4575, rustmix {phi}");
+    assert!(report::report(&f, "aspart2", "").contains("    SCALE            1.4575"));
+}

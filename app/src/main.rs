@@ -174,6 +174,9 @@ fn normalize(sp: &mut Spec, d: &Dataset, stem: &str) {
                 sp.distribution = Some(if bin { "bin" } else { "ber" }.into());
                 if !bin {
                     sp.ntrials.clear();
+                    sp.scale = None;
+                } else {
+                    sp.scale = Some(sp.scale.clone().unwrap_or_else(|| "none".into()));
                 }
             } else {
                 sp.distribution = None;
@@ -858,11 +861,11 @@ fn Setup(s: S) -> Element {
                         }
                         label { class: "k", "Number of quadrature points" }
                         input { r#type: "number", min: "1", max: "100", value: "{o(\"nquadpts\", \"10\")}", oninput: move |e| { let v = e.value(); set(Box::new(move |sp: &mut Spec| sp.set_opt("nquadpts", &v))); } }
-                        if m == "count" || m == "nominal" {
+                        if m == "count" || m == "nominal" || (m == "binary" && sp.scale.as_deref() == Some("pearson")) {
                             label { class: "k", "SuperMix's rules" }
-                            label { class: "chk", title: if m == "count" { "Where SuperMix 2.1 is wrong for count models: its non-adaptive quadrature puts the points too close together and its weights don't add to 1, its population-average SE for the Poisson intercept takes the wrong derivative, and for the negative binomial it repeats the unit-specific estimates. Tick to reproduce its numbers." } else { "Where SuperMix 2.1 is wrong for nominal models: its population-average estimates ignore the covariances of the categories' random effects, and its standard errors misread its covariance matrix (except with the independent pattern). Tick to reproduce its numbers." },
+                            label { class: "chk", title: if m == "count" { "Where SuperMix 2.1 is wrong for count models: its non-adaptive quadrature puts the points too close together and its weights don't add to 1, its population-average SE for the Poisson intercept takes the wrong derivative, for the negative binomial it repeats the unit-specific estimates, and its Pearson-based scale uses the deviance. Tick to reproduce its numbers." } else if m == "binary" { "SuperMix 2.1's Pearson-based scale estimate uses the deviance; tick to reproduce its number." } else { "Where SuperMix 2.1 is wrong for nominal models: its population-average estimates ignore the covariances of the categories' random effects, and its standard errors misread its covariance matrix (except with the independent pattern). Tick to reproduce its numbers." },
                                 input { r#type: "checkbox", checked: sp.compat, onchange: move |e| { let v = e.checked(); set(Box::new(move |sp: &mut Spec| sp.compat = v)); } }
-                                if m == "count" { "Reproduce SuperMix 2.1's non-adaptive rule and population-average estimates for counts" } else { "Reproduce SuperMix 2.1's population-average estimates for nominal outcomes" } }
+                                if m == "count" { "Reproduce SuperMix 2.1's non-adaptive rule, population-average estimates and scale for counts" } else if m == "binary" { "Reproduce SuperMix 2.1's scale estimate" } else { "Reproduce SuperMix 2.1's population-average estimates for nominal outcomes" } }
                         }
                     }
                     label { class: "k", "Convergence criterion" }
@@ -1197,6 +1200,14 @@ fn Advanced(s: S) -> Element {
                         label { class: "k", "Dispersion parameter" }
                         input { r#type: "text", value: "{sp.dispersion.map(fmtnum).unwrap_or_default()}", onchange: move |e| { let v = e.value().trim().parse().ok(); set(Box::new(move |sp: &mut Spec| sp.dispersion = v)); } }
                         span { class: "hint", "Fixed at this value (variance \u{3bc} + \u{3b1}\u{3bc}\u{b2}); 0 gives the Poisson model." }
+                    } else {
+                        label { class: "k", "Estimate scale" }
+                        select { "aria-label": "Estimate scale", onchange: move |e| { let v = e.value(); set(Box::new(move |sp: &mut Spec| sp.scale = Some(v))); },
+                            for (k , lab) in [("none", "No"), ("deviance", "From the deviance"), ("pearson", "From the Pearson chi-square")] {
+                                option { value: "{k}", selected: sp.scale.as_deref().unwrap_or("none").eq_ignore_ascii_case(k), "{lab}" }
+                            }
+                        }
+                        span { class: "hint", "Printed as \u{3c6} = \u{221a}(chi-square / (N \u{2212} parameters)) from the model without random effects, as SuperMix does; the standard errors are not rescaled." }
                     }
                     VarSelect { s, label: "Exposure (offset) variable".to_string(), value: opt_str(&sp.offset), field: 6 }
                     span { class: "hint", "Its logarithm enters the linear predictor." }
@@ -1210,6 +1221,13 @@ fn Advanced(s: S) -> Element {
                     }
                     if sp.distribution.as_deref() == Some("bin") {
                         VarSelect { s, label: "Number of trials".to_string(), value: opt_str(&sp.ntrials), field: 7 }
+                        label { class: "k", "Estimate scale" }
+                        select { "aria-label": "Estimate scale", onchange: move |e| { let v = e.value(); set(Box::new(move |sp: &mut Spec| sp.scale = Some(v))); },
+                            for (k , lab) in [("none", "No"), ("deviance", "From the deviance"), ("pearson", "From the Pearson chi-square")] {
+                                option { value: "{k}", selected: sp.scale.as_deref().unwrap_or("none").eq_ignore_ascii_case(k), "{lab}" }
+                            }
+                        }
+                        span { class: "hint", "Printed as \u{3c6} = \u{221a}(chi-square / (N \u{2212} parameters)) from the model without random effects, as SuperMix does; the standard errors are not rescaled." }
                     }
                 },
                 "ordinal" => rsx! {
@@ -1281,8 +1299,9 @@ fn Differences() -> Element {
                 li { "Population-average estimates follow SuperMix 2.1's rule (6-point quadrature, least squares of the marginal logits on the fixed effects, delta-method standard errors) and match it on its examples. Where SuperMix is wrong, RustMix gives the correct values unless the Configuration tab's compatibility option is on: the Poisson intercept's standard error, the negative binomial model (SuperMix repeats the unit-specific values), and nominal models with correlated random effects (SuperMix ignores the covariances and misreads its covariance matrix for the standard errors)." }
                 li { "The Pearson chi-square of the model without random effects follows SuperMix (for ordinal and nominal outcomes, a binary term for each category but the last or the reference category) and agrees with it to SuperMix's earlier stopping, except for ordinal models with a censor variable, where SuperMix's formula isn't identified yet." }
                 li { "Three-level categorical models start from the two-level fit and use a quasi-Newton stage on the Cholesky factors before Newton steps, so they can reach a higher maximum than SuperMix (e.g. tvb2)." }
+                li { "Scale estimation for count and binomial models prints SuperMix's \u{3c6} after each table of estimates. SuperMix uses the deviance for both choices; RustMix uses the Pearson chi-square when that is chosen." }
                 li { "Linear transforms (the Linear Transforms tab) give SuperMix's estimates and standard errors. For the population-average estimates of ordinal models SuperMix's standard errors of the transforms don't follow from its own covariance matrix; RustMix's do. A setup file whose grid has more rows than SuperMix's setup window reads (the Primer's suspend1) is read as it was filled in." }
-                li { "Not yet: the unidimensional covariance pattern (treated as correlated), the graphics, scale estimation for count and binomial models, results files for continuous models' empirical Bayes estimates, and reading Excel, SPSS and Stata files (save them as .csv)." }
+                li { "Not yet: the unidimensional covariance pattern (treated as correlated), the graphics, results files for continuous models' empirical Bayes estimates, and reading Excel, SPSS and Stata files (save them as .csv)." }
             }
         }
     }
