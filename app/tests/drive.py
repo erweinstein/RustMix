@@ -58,8 +58,10 @@ with sync_playwright() as p:
     check(pg.locator(".sheet tbody tr").count() == 100, "the data sheet shows 100 records a page")
     shot("7-data-sheet.png")
 
-    # 2. other examples: -2lnL against SuperMix's output for the same setups
-    for mum, want in [("REISBY1.mum", "2219.0375"), ("TVSFP3.mum", "5491.03"), ("aspart2.mum", "404.86839"), ("sdhouse.mum", "2187.298"), ("TVBC.mum", "2138.149"), ("REISBY_AR2.mum", "2209.36")]:
+    # 2. other examples: -2lnL against SuperMix's output for the same setups (REISBY_AR2, the Manual's
+    # non-stationary AR(1) setup, is aliased (WEEKC = WEEK - 2.5) and SuperMix stops with estimation
+    # difficulties, so its value is the maximum with WEEKC dropped, from the R package)
+    for mum, want in [("REISBY1.mum", "2219.0375"), ("TVSFP3.mum", "5491.03"), ("aspart2.mum", "404.86839"), ("sdhouse.mum", "2187.298"), ("TVBC.mum", "2138.149"), ("REISBY_AR2.mum", "2210.86993")]:
         menu("Examples", mum); st = run(); o = output()
         check(want in o, f"{mum}: -2lnL {want} ({st})")
 
