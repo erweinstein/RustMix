@@ -107,6 +107,18 @@ with sync_playwright() as p:
     m = re.search(r"Transform Estimate\s+(-?[0-9.]+)", out)
     check("TESTING OF TRANSFORMS" in out and m and len(est) == 2 and abs(float(m.group(1)) - (est["SQRTWEEK"] - est["WSQRTxDRUG"])) < 2e-4, f"SCHIZX1 transform SQRTWEEK - WSQRTxDRUG = {m and m.group(1)} ({est})")
 
+    # graphs: an exploratory plot of the data, a model-based plot after a run
+    menu("Examples", "REISBY1.mum")
+    menu("Graphs", "Exploratory")
+    for lab, v in [("Y (vertical)", "HDRS"), ("X (horizontal)", "WEEK"), ("Filter (unit ID)", "PATIENT")]:
+        pg.select_option(f'select[aria-label="{lab}"]', label=v); pg.wait_for_timeout(200)
+    t = pg.locator(".graphbox svg .g-title").first.text_content() if pg.locator(".graphbox svg").count() else pg.locator(".pane.main").inner_text()[-300:]
+    check("PATIENT 101 (1 of 66)" in t and pg.locator(".graphbox svg .g-mark").count() == 6, f"exploratory graph: {t}")
+    st = run()
+    menu("Graphs", "Confidence intervals")
+    check(pg.locator(".graphbox svg .g-ci").count() == 66, "confidence intervals of the 66 patients' EB estimates")
+    pg.locator(".tab", has_text="Configuration").count()
+
     # 3. files from disk: a syntax file with its .dat; a .mum with its spreadsheet
     ext = os.path.join(ROOT, "rustmix", "inst", "extdata")
     pg.set_input_files("#openfile", [os.path.join(ext, "aspart2.inp"), os.path.join(ext, "aspart2.dat")]); pg.wait_for_timeout(800)
