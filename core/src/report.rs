@@ -365,6 +365,7 @@ fn categorical(fit: &Fit, stem: &str, when: &str) -> String {
         s += &est_table(fit, &th, &se)["                        Estimated regression weights\n\n".len()..];
         s += &or_table(fit, &th, &se);
     }
+    s += &transforms_section(fit);
     s += "\n\n\n";
     s += &boxed(&[&format!("RustMix: {} iterations", fit.iter)], 5);
     s
@@ -536,7 +537,82 @@ fn continuous(fit: &Fit, stem: &str, when: &str) -> String {
             s += &format!("\n Intracluster correlation (level-2 intercept variance / total) = {:.4}\n", v2 / (v2 + v1));
         }
     }
+    s += &transforms_section(fit);
     s += &format!("\n Iterations used: {}\n", fit.iter);
     s += "\n o---------------------------------------------------o \n |  End of RustMix Analysis for Continuous Outcomes  | \n o---------------------------------------------------o \n";
+    s
+}
+
+/// names of theta's entries as SuperMix's transform table prints them (Var(intercept), ...)
+fn transform_names(fit: &Fit) -> Vec<String> {
+    let mut n: Vec<String> = fit.fnames[..fit.nf].to_vec();
+    if fit.kind.starts_with("linear") {
+        n.extend(fit.vnames.iter().cloned());
+    } else {
+        for names in [&fit.rnames, &fit.r3names] {
+            for (r, c) in crate::mat::vech_rc(names.len()) {
+                n.push(if r == c { format!("Var({})", names[r]) } else { format!("Cov({},{})", names[r], names[c]) });
+            }
+        }
+    }
+    n.resize(fit.theta.len(), String::new());
+    n
+}
+
+fn transform_table(names: &[String], theta: &[f64], tr: &[crate::fit::TransformResult]) -> String {
+    let mut s = String::new();
+    // SuperMix's rule widths: 77 dashes for one transform, 85 for two, 90 for three (more: a guess)
+    let dash = format!("  {}\n", "-".repeat(match tr.len() { 0 | 1 => 77, 2 => 85, n => 60 + 10 * n }));
+    s += &dash;
+    s += "    Coefficients                                      Estimate    Transform No.   \n";
+    s += &" ".repeat(60);
+    for k in 0..tr.len() {
+        s += &format!("{:10}", k + 1);
+    }
+    s += "\n";
+    s += &dash;
+    for (i, v) in theta.iter().enumerate() {
+        s += &format!("{:6} {:<40}{:>13.5}", i + 1, names.get(i).map(|x| x.as_str()).unwrap_or(""), v);
+        for t in tr {
+            s += &format!("{:10.4}", t.coef.get(i).copied().unwrap_or(0.0));
+        }
+        s += "\n";
+    }
+    s += "   \n";
+    let row = |lab: &str, f: &dyn Fn(&crate::fit::TransformResult) -> f64| -> String {
+        let mut l = format!("{:<60}", format!("    {lab}"));
+        for t in tr {
+            l += &format!("{:10.4}", f(t));
+        }
+        l + "\n"
+    };
+    s += &row("Transform Estimate", &|t| t.est);
+    s += &row("Standard Error", &|t| t.se);
+    s += &row("Z-Statistic", &|t| t.est / t.se);
+    s += &row("Exceedence Pobability", &|t| crate::math::p_two(t.est / t.se));
+    s
+}
+
+/// SuperMix's TESTING OF TRANSFORMS and, with population-average estimates, their transforms
+fn transforms_section(fit: &Fit) -> String {
+    let (tr, pa, notes) = crate::fit::transforms(fit);
+    if tr.is_empty() {
+        return String::new();
+    }
+    let mut s = String::from("\n\n");
+    s += "            |--------------------------------------| \n";
+    s += "            |        TESTING OF TRANSFORMS         | \n";
+    s += "            |  (General Linear Hypothesis Testing) | \n";
+    s += "            |--------------------------------------| \n\n\n";
+    let names = transform_names(fit);
+    s += &transform_table(&names, &fit.theta, &tr);
+    if let (false, Some(p)) = (pa.is_empty(), &fit.pa) {
+        s += "\n\n     Population average results for Linear transforms \n";
+        s += "     ------------------------------------------------ \n\n";
+        s += &transform_table(&names[..p.theta.len()], &p.theta, &pa);
+    }
+    for n in notes {
+        s += &format!("\n Note: {n}\n");
+    }
     s
 }

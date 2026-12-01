@@ -24,6 +24,18 @@ pub struct Fixed0 {
 pub struct PopAve {
     pub theta: Vec<f64>,
     pub se: Vec<f64>,
+    /// their covariance matrix (delta method)
+    pub vcov: Mat,
+}
+
+/// A linear transform of the parameters (SuperMix's TESTING OF TRANSFORMS): its coefficients over
+/// theta (or over the population-average estimates), estimate L'theta and SE sqrt(L'VL)
+#[derive(Clone, Debug, Default)]
+pub struct TransformResult {
+    pub name: String,
+    pub coef: Vec<f64>,
+    pub est: f64,
+    pub se: f64,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -120,7 +132,7 @@ pub fn fit(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> {
         f.warnings.push(if spec.compat {
             "Non-adaptive quadrature by SuperMix 2.1's rule for count models (its points too close together, its weights adding to less than 1), to reproduce its results.".into()
         } else {
-            "Non-adaptive quadrature: Gauss-Hermite points of the random effects' normal distribution. SuperMix 2.1 uses another rule for count models, so its -2lnL and estimates differ (by 0.08 in -2lnL on its ASPART example with 20 points); tick \"Reproduce SuperMix 2.1's non-adaptive rule\" in the Advanced tab to get its numbers.".into()
+            "Non-adaptive quadrature: Gauss-Hermite points of the random effects' normal distribution. SuperMix 2.1 uses another rule for count models, so its -2lnL and estimates differ (by 0.08 in -2lnL on its ASPART example with 20 points); tick \"Reproduce SuperMix 2.1's non-adaptive rule\" on the Configuration tab to get its numbers.".into()
         });
     }
     Ok(f)
@@ -1599,7 +1611,13 @@ pub fn pop_ave(fit: &Fit) -> Option<PopAve> {
     if fit.spec.compat && fit.fam == Some(Fam::NegBin) {
         // SuperMix 2.1 prints the unit-specific estimates and SEs unchanged as the negative
         // binomial model's population-average ones (the log link's sigma^2/2 left out)
-        return Some(PopAve { theta: fit.theta[..m].to_vec(), se: fit.se[..m].to_vec() });
+        let mut v = Mat::zeros(m, m);
+        for a in 0..m {
+            for b in 0..m {
+                v[(a, b)] = fit.vcov[(a, b)];
+            }
+        }
+        return Some(PopAve { theta: fit.theta[..m].to_vec(), se: fit.se[..m].to_vec(), vcov: v });
     }
     if fit.spec.compat && fit.fam == Some(Fam::Nominal) {
         // SuperMix 2.1 reads its covariance matrix of the free parameters as if it were laid out
@@ -1607,11 +1625,11 @@ pub fn pop_ave(fit: &Fit) -> Option<PopAve> {
         // of the independent pattern's shared-effect model, whatever the model's own layout
         if let Some(v) = sm_nominal_vcov(fit) {
             let v = jac.mul(&v).mul(&jac.t());
-            return Some(PopAve { theta: b0, se: v.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect() });
+            return Some(PopAve { theta: b0, se: v.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), vcov: v });
         }
     }
     let v = jac.mul(&fit.vcov).mul(&jac.t());
-    Some(PopAve { theta: b0, se: v.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect() })
+    Some(PopAve { theta: b0, se: v.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), vcov: v })
 }
 
 // ------------------------------------------------------------------------------------------
@@ -1848,4 +1866,89 @@ pub fn fit_nominal_shared(spec: &Spec, data: &Dataset, threads: usize) -> Result
 /// (validation) sm_free for the pa_check example
 pub fn sm_free_pub(fit: &Fit) -> Option<Vec<usize>> {
     if fit.fam == Some(Fam::Nominal) { sm_free(fit) } else { None }
+}
+
+// ------------------------------------------------------------------------------------------
+// linear transforms (Transf_Start ... Transf_End; SuperMix's "TESTING OF TRANSFORMS")
+
+/// positions in theta of the threshold, regression, threshold-interaction and level-1/2/3
+/// (co)variance parameters
+fn transform_slots(fit: &Fit) -> [Vec<usize>; 6] {
+    let nthr = fit.channels.as_ref().map(|c| c.nthr).unwrap_or(0);
+    let p = fit.design.x.len();
+    let nf = fit.nf;
+    let th: Vec<usize> = (0..nthr).collect();
+    let (fx, fbt): (Vec<usize>, Vec<usize>) = if nthr > 0 { ((nthr..(nthr + p).min(nf)).collect(), ((nthr + p).min(nf)..nf).collect()) } else { ((0..nf).collect(), vec![]) };
+    let (mut c1, mut c2, mut c3) = (vec![], vec![], vec![]);
+    if fit.kind.starts_with("linear") {
+        for (k, n) in fit.vnames.iter().enumerate() {
+            let pos = nf + k;
+            if n.ends_with("(3)") {
+                c3.push(pos)
+            } else if n.ends_with("(2)") {
+                c2.push(pos)
+            } else if n.ends_with("(1)") {
+                c1.push(pos)
+            }
+        }
+    } else {
+        let n2 = fit.q * (fit.q + 1) / 2;
+        c2 = (nf..nf + n2).collect();
+        c3 = (nf + n2..nf + n2 + fit.q3 * (fit.q3 + 1) / 2).collect();
+    }
+    [th, fx, fbt, c1, c2, c3]
+}
+
+/// the transforms of the model's estimates, and of the population-average estimates (fixed part
+/// only), with notes on coefficient lists that don't fit
+pub fn transforms(fit: &Fit) -> (Vec<TransformResult>, Vec<TransformResult>, Vec<String>) {
+    let mut notes = Vec::new();
+    let (mut out, mut pa) = (Vec::new(), Vec::new());
+    if fit.spec.transforms.is_empty() {
+        return (out, pa, notes);
+    }
+    let slots = transform_slots(fit);
+    let labels = ["threshold", "fixed-effect", "threshold-interaction", "level-1 (co)variance", "level-2 (co)variance", "level-3 (co)variance"];
+    let nt = fit.theta.len();
+    for t in &fit.spec.transforms {
+        let lists = [&t.thresh, &t.fix, &t.fixbythresh, &t.cov1, &t.cov2, &t.cov3];
+        let mut l = vec![0.0; nt];
+        for (k, (sl, li)) in slots.iter().zip(lists).enumerate() {
+            if !li.is_empty() && li.len() != sl.len() {
+                notes.push(format!(
+                    "{}: {} {} coefficients for {} {} parameters; {}",
+                    t.name,
+                    li.len(),
+                    labels[k],
+                    sl.len(),
+                    labels[k],
+                    if li.len() < sl.len() { "the rest are taken as 0 (SuperMix 2.1 uses whatever is in memory there)" } else { "the extra ones are ignored" }
+                ));
+            }
+            for (pos, c) in sl.iter().zip(li.iter()) {
+                l[*pos] = *c;
+            }
+        }
+        let est: f64 = l.iter().zip(&fit.theta).map(|(a, b)| a * b).sum();
+        let mut v = 0.0;
+        for a in 0..nt {
+            for b in 0..nt {
+                v += l[a] * fit.vcov[(a, b)] * l[b];
+            }
+        }
+        if let Some(p) = &fit.pa {
+            let m = p.theta.len();
+            let lp: Vec<f64> = l[..m].to_vec();
+            let e: f64 = lp.iter().zip(&p.theta).map(|(a, b)| a * b).sum();
+            let mut vp = 0.0;
+            for a in 0..m {
+                for b in 0..m {
+                    vp += lp[a] * p.vcov[(a, b)] * lp[b];
+                }
+            }
+            pa.push(TransformResult { name: t.name.clone(), coef: lp, est: e, se: vp.max(0.0).sqrt() });
+        }
+        out.push(TransformResult { name: t.name.clone(), coef: l, est, se: v.max(0.0).sqrt() });
+    }
+    (out, pa, notes)
 }

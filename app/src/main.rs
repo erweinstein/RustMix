@@ -89,7 +89,7 @@ struct S {
 }
 
 const MODELS: [(&str, &str); 5] = [("continuous", "Continuous"), ("binary", "Binary"), ("ordinal", "Ordinal"), ("nominal", "Nominal"), ("count", "Count")];
-const TABS: [&str; 5] = ["Configuration", "Variables", "Starting Values", "Patterns", "Advanced"];
+const TABS: [&str; 6] = ["Configuration", "Variables", "Starting Values", "Patterns", "Advanced", "Linear Transforms"];
 const ROWS: usize = 100;
 
 fn say(mut s: S, m: impl Into<String>) {
@@ -898,7 +898,8 @@ fn Setup(s: S) -> Element {
             1 => rsx! { Variables { s } },
             2 => rsx! { Starting { s } },
             3 => rsx! { Patterns { s } },
-            _ => rsx! { Advanced { s } },
+            4 => rsx! { Advanced { s } },
+            _ => rsx! { Transforms { s } },
         }
         div { class: "runbar",
             button { class: "act primary", disabled: *s.busy.read(), onclick: move |_| run_model(s), "Run" }
@@ -995,6 +996,108 @@ fn Starting(s: S) -> Element {
                 if sp.autocor.as_deref().map(|a| a != "none").unwrap_or(false) {
                     label { class: "k", "Autocorrelation terms" }
                     input { r#type: "text", value: "{show_list(&sp.autostart)}", onchange: move |e| { s.spec.write().autostart = parse_list(&e.value()); reset_results(s); } }
+                }
+            }
+        }
+    }
+}
+
+/// the rows of the Linear Transforms grid: (label, part, index in that part's list); parts are
+/// 0 thresholds, 1 fixed effects, 2 threshold interactions, 3-5 level-1/2/3 (co)variances
+fn transform_rows(sp: &Spec) -> Vec<(String, usize, usize)> {
+    let mut r = Vec::new();
+    let ord = sp.model == "ordinal";
+    let nthr = if ord { sp.categories.len().saturating_sub(1) + if sp.censor.is_empty() { 0 } else { 1 } } else { 0 };
+    for k in 0..nthr {
+        r.push((format!("Threshold{}", k + 1), 0, k));
+    }
+    for (k, v) in sp.predictors.iter().enumerate() {
+        r.push((v.clone(), 1, k));
+    }
+    let ki = if ord { sp.interactions.unwrap_or(0).max(0) as usize } else { 0 };
+    let mut i = 0;
+    for c in 2..=nthr {
+        for v in sp.predictors.iter().take(ki) {
+            r.push((format!("{v}*Thresh{c}"), 2, i));
+            i += 1;
+        }
+    }
+    let vech = |names: &[String], part: usize, lev: &str, r: &mut Vec<(String, usize, usize)>| {
+        let mut i = 0;
+        for a in 0..names.len() {
+            for b in 0..=a {
+                r.push((if a == b { format!("Var({}) {lev}", names[a]) } else { format!("Cov({},{}) {lev}", names[a], names[b]) }, part, i));
+                i += 1;
+            }
+        }
+    };
+    if sp.model == "continuous" {
+        let l1 = if sp.l1random.is_empty() { vec!["intercept".to_string()] } else { sp.l1random.clone() };
+        vech(&l1, 3, "(1)", &mut r);
+    }
+    vech(&sp.l2random, 4, "(2)", &mut r);
+    if !sp.level3id.is_empty() {
+        vech(&sp.l3random, 5, "(3)", &mut r);
+    }
+    r
+}
+
+fn transform_part(t: &mut spec::Transform, part: usize) -> &mut Vec<f64> {
+    match part {
+        0 => &mut t.thresh,
+        1 => &mut t.fix,
+        2 => &mut t.fixbythresh,
+        3 => &mut t.cov1,
+        4 => &mut t.cov2,
+        _ => &mut t.cov3,
+    }
+}
+
+#[component]
+fn Transforms(s: S) -> Element {
+    let mut s = s;
+    let sp = s.spec.read().clone();
+    let rows = transform_rows(&sp);
+    let nt = sp.transforms.len();
+    rsx! {
+        p { class: "hint", "Each column is a linear transform c\u{2081}\u{3b8}\u{2081} + c\u{2082}\u{3b8}\u{2082} + \u{2026} of the model's parameters. The output gives its estimate, standard error, z and two-sided p-value, and the same for the population-average estimates when there are any. Blank cells are 0." }
+        div { class: "runbar",
+            button { class: "act", onclick: move |_| { let mut w = s.spec.write(); let n = w.transforms.len() + 1; w.transforms.push(spec::Transform { name: format!("Transform{n}"), ..Default::default() }); drop(w); reset_results(s); }, "Add a transform" }
+            if nt > 0 {
+                button { class: "act", onclick: move |_| { s.spec.write().transforms.pop(); reset_results(s); }, "Remove the last" }
+            }
+        }
+        if nt > 0 {
+            table { class: "vargrid trgrid",
+                thead { tr {
+                    th { "Parameter" }
+                    for j in 0..nt {
+                        th { input { r#type: "text", "aria-label": "Name of transform {j + 1}", value: "{sp.transforms[j].name}",
+                            onchange: move |e| { let v = e.value().trim().replace([' ', ';'], "_"); if !v.is_empty() { s.spec.write().transforms[j].name = v; reset_results(s); } } } }
+                    }
+                } }
+                tbody {
+                    for (lab , part , i) in rows {
+                        tr {
+                            td { "{lab}" }
+                            for j in 0..nt {
+                                td { input { r#type: "text", class: "num", "aria-label": "{lab}, transform {j + 1}",
+                                    value: { let mut t = sp.transforms[j].clone(); let v = transform_part(&mut t, part).get(i).copied().unwrap_or(0.0); if v == 0.0 { String::new() } else { fmtnum(v) } },
+                                    onchange: move |e| {
+                                        let v: f64 = e.value().trim().parse().unwrap_or(0.0);
+                                        let n = transform_rows(&s.spec.read()).iter().filter(|r| r.1 == part).count();
+                                        let mut w = s.spec.write();
+                                        let l = transform_part(&mut w.transforms[j], part);
+                                        if l.len() < n {
+                                            l.resize(n, 0.0);
+                                        }
+                                        l[i] = v;
+                                        drop(w);
+                                        reset_results(s);
+                                    } } }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1178,7 +1281,8 @@ fn Differences() -> Element {
                 li { "Population-average estimates follow SuperMix 2.1's rule (6-point quadrature, least squares of the marginal logits on the fixed effects, delta-method standard errors) and match it on its examples. Where SuperMix is wrong, RustMix gives the correct values unless the Configuration tab's compatibility option is on: the Poisson intercept's standard error, the negative binomial model (SuperMix repeats the unit-specific values), and nominal models with correlated random effects (SuperMix ignores the covariances and misreads its covariance matrix for the standard errors)." }
                 li { "The Pearson chi-square of the model without random effects follows SuperMix (for ordinal and nominal outcomes, a binary term for each category but the last or the reference category) and agrees with it to SuperMix's earlier stopping, except for ordinal models with a censor variable, where SuperMix's formula isn't identified yet." }
                 li { "Three-level categorical models start from the two-level fit and use a quasi-Newton stage on the Cholesky factors before Newton steps, so they can reach a higher maximum than SuperMix (e.g. tvb2)." }
-                li { "Not yet: the unidimensional covariance pattern (treated as correlated), transforms, the graphics, scale estimation for count and binomial models, results files for continuous models' empirical Bayes estimates, and reading Excel, SPSS and Stata files (save them as .csv)." }
+                li { "Linear transforms (the Linear Transforms tab) give SuperMix's estimates and standard errors. For the population-average estimates of ordinal models SuperMix's standard errors of the transforms don't follow from its own covariance matrix; RustMix's do. A setup file whose grid has more rows than SuperMix's setup window reads (the Primer's suspend1) is read as it was filled in." }
+                li { "Not yet: the unidimensional covariance pattern (treated as correlated), the graphics, scale estimation for count and binomial models, results files for continuous models' empirical Bayes estimates, and reading Excel, SPSS and Stata files (save them as .csv)." }
             }
         }
     }

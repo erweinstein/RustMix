@@ -245,3 +245,27 @@ fn pearson_chi_square_without_random_effects() {
     assert!((f0.pearson - 2583.7078).abs() < 0.1, "sdhouse Pearson {} vs SuperMix 2583.7078", f0.pearson);
     assert!((f0.theta[13] - f0.theta[14]).abs() < 1e-12 && (f0.theta[13] - 0.600324).abs() < 2e-3, "sdhouse's tied coefficients {} {}", f0.theta[13], f0.theta[14]);
 }
+
+#[test]
+fn linear_transforms() {
+    // the Manual's smkbcd2: the gender effect at waves C and D (SexM + SexTC, SexM + SexTD), read
+    // from the setup file's Linear Transforms grid
+    let (sp, d) = load_mum("examples/manual/Survival/smkbcd2.mum");
+    assert_eq!(sp.transforms.len(), 2);
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let (tr, pa, notes) = fit::transforms(&f);
+    assert!(notes.is_empty(), "{notes:?}");
+    for (t, (e, se)) in tr.iter().zip([(-0.1460, 0.1410), (-0.1518, 0.1696)]) {
+        assert!((t.est - e).abs() < 5e-4 && (t.se - se).abs() < 5e-4, "{}: {} ({}) vs SuperMix {e} ({se})", t.name, t.est, t.se);
+    }
+    for (t, (e, se)) in pa.iter().zip([(-0.1459, 0.1410), (-0.1517, 0.1696)]) {
+        assert!((t.est - e).abs() < 5e-4 && (t.se - se).abs() < 5e-4, "population-average {}: {} ({}) vs SuperMix {e} ({se})", t.name, t.est, t.se);
+    }
+    assert!(report::report(&f, "smkbcd2", "").contains("TESTING OF TRANSFORMS"));
+    // the setup file's grid survives writing and reading back
+    let again = spec::read_mum(&spec::write_mum(&sp, &d, "smkbcd2.ss3"), &d, "smkbcd2");
+    assert_eq!(again.transforms, sp.transforms);
+    // the Primer's suspend1: 4 thresholds in the grid (the setup window writes only 3 per transform)
+    let (sp, _) = load_mum("examples/primer/Survival/suspend1.mum");
+    assert_eq!(sp.transforms[1].thresh, vec![-1.0, 0.0, 1.0, 0.0]);
+}

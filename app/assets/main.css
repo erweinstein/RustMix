@@ -191,6 +191,8 @@ pre.text { font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; white-space
 .vargrid th, .vargrid td { padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: center; }
 .vargrid td:first-child, .vargrid th:first-child { text-align: left; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .vargrid tr.used td:first-child { font-weight: 600; }
+.trgrid input { width: 7em; }
+.trgrid input.num { text-align: right; }
 .runbar { display: flex; gap: 8px; align-items: center; margin: 12px 0 4px; }
 pre.out { font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; white-space: pre; margin: 0; }
 .filelist { display: grid; grid-template-columns: auto auto auto; gap: 4px 14px; align-items: center; justify-content: start; margin-bottom: 10px; }

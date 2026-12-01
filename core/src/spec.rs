@@ -721,6 +721,42 @@ pub fn read_mum(text: &str, data: &Dataset, stem: &str) -> Spec {
             }
         }
     }
+    // linear transforms: each table is "transforms, 1, rows, 3, cells", the cells column by column
+    // (one column per transform, `rows` cells each; blank cells are 0). The grid can have more rows
+    // than the model has parameters; SuperMix's setup window then reads the columns with the
+    // model's count instead of the grid's, which shifts every column after the first (the Primer's
+    // suspend1, whose censored model has 4 thresholds but whose syntax file gets 3 per transform).
+    // rustmix reads the grid as it was filled in.
+    let ntr = gi("Transforms", "Number", 0).max(0) as usize;
+    if ntr > 0 {
+        let cells = |key: &str, n: usize| -> Vec<Vec<f64>> {
+            let w: Vec<f64> = g("Transforms", key).unwrap_or("").split(',').map(|x| x.trim().parse::<f64>().unwrap_or(0.0)).collect();
+            let rows = w.get(2).map(|r| *r as usize).unwrap_or(n).max(1);
+            let c = if w.len() > 4 { &w[4..] } else { &[][..] };
+            (0..ntr).map(|j| (0..n).map(|i| if i < rows { c.get(j * rows + i).copied().unwrap_or(0.0) } else { 0.0 }).collect()).collect()
+        };
+        let p = s.predictors.len();
+        let q2 = s.l2random.len();
+        let q3 = s.l3random.len();
+        let nthr = if s.model == "ordinal" { s.categories.len().saturating_sub(1) + if s.censor.is_empty() { 0 } else { 1 } } else { 0 };
+        let k = s.interactions.unwrap_or(0).max(0) as usize;
+        let fx = cells("ExpVar", p);
+        let c2 = cells("Random2", q2 * (q2 + 1) / 2);
+        let c3 = cells("Random3", q3 * (q3 + 1) / 2);
+        let th = cells("Thresholds", nthr);
+        let fi = cells("Interactions", k * nthr.saturating_sub(1));
+        for j in 0..ntr {
+            s.transforms.push(Transform {
+                name: g("Transforms", &format!("Name{}", j + 1)).map(|x| x.trim().to_string()).unwrap_or(format!("Transform{}", j + 1)),
+                fix: fx[j].clone(),
+                cov2: if q2 > 0 { c2[j].clone() } else { vec![] },
+                cov3: if q3 > 0 && !s.level3id.is_empty() { c3[j].clone() } else { vec![] },
+                thresh: if nthr > 0 { th[j].clone() } else { vec![] },
+                fixbythresh: if k > 0 && nthr > 1 { fi[j].clone() } else { vec![] },
+                ..Default::default()
+            });
+        }
+    }
     s
 }
 
@@ -875,7 +911,28 @@ pub fn write_mum(s: &Spec, data: &Dataset, datafile: &str) -> String {
     kv!("NumTrials", idx(&s.ntrials));
     flush(&mut out, &mut lines);
     sec(&mut out, "Transforms");
-    kv!("Number", 0);
+    kv!("Number", s.transforms.len());
+    if !s.transforms.is_empty() {
+        let nt = s.transforms.len();
+        for (j, t) in s.transforms.iter().enumerate() {
+            kv!(&format!("Name{}", j + 1), t.name.clone());
+        }
+        let table = |get: &dyn Fn(&Transform) -> &Vec<f64>| -> (usize, String) {
+            let rows = s.transforms.iter().map(|t| get(t).len()).max().unwrap_or(0).max(1);
+            let mut c = vec![nt.to_string(), "1".into(), rows.to_string(), "3".into()];
+            for t in &s.transforms {
+                for i in 0..rows {
+                    c.push(get(t).get(i).map(|v| if *v == 0.0 { String::new() } else { fmtnum(*v) }).unwrap_or_default());
+                }
+            }
+            (rows * nt, c.join(", "))
+        };
+        for (key, get) in [("ExpVar", (|t: &Transform| &t.fix) as fn(&Transform) -> &Vec<f64>), ("Random2", |t: &Transform| &t.cov2), ("Random3", |t: &Transform| &t.cov3), ("Thresholds", |t: &Transform| &t.thresh), ("Interactions", |t: &Transform| &t.fixbythresh)] {
+            let (n, v) = table(&get);
+            kv!(&format!("Num{key}"), n);
+            kv!(key, v);
+        }
+    }
     flush(&mut out, &mut lines);
     out
 }
