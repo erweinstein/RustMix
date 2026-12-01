@@ -9,8 +9,11 @@ Robert Gibbons, Stephen du Toit and colleagues (Scientific Software Internationa
 2. **`rustmix`, an R package** ([rustmix/](rustmix/)). It fits the same models, does the computing in Rust, and
    reads and writes SuperMix's files: spreadsheets (`.ss3`), model setups (`.mum`), syntax (`.inp`), data (`.dat`)
    and results.
-3. **A standalone app** (to come). It will reproduce SuperMix's workflow, its choices and its output, in the
-   same design language as HLMSteps.
+3. **The RustMix app** ([app/](app/)), in the same design as HLMSteps. It follows SuperMix's workflow: open a
+   spreadsheet or a model setup, set the model up (Configuration, Variables, Starting Values, Patterns,
+   Advanced), run it, and read SuperMix-style output and results files. Every computation runs in the browser
+   (WebAssembly) by `rustmix-core` ([core/](core/)), a pure-Rust port of the package's engines. There is a web
+   version for the course server and `RustMix.exe` for Windows.
 
 Where SuperMix is clearly wrong, RustMix doesn't copy the mistake. It fixes the problem and documents the
 difference.
@@ -43,6 +46,8 @@ difference.
 | Folder | Contents |
 |---|---|
 | `rustmix/` | the R package (R code, Rust core in `src/rust`, tests) |
+| `core/` | `rustmix-core`: the file formats, engines, output and results files in plain Rust (no R), with tests against the R package and SuperMix |
+| `app/` | the RustMix app (Dioxus, WebAssembly) and its Windows/Linux launcher |
 | `docs/` | analysis of SuperMix; `docs/supermix/` holds SSI's SuperMix Manual and Primer |
 | `examples/` | SuperMix's example files from SSI's public support page (see `examples/README.md`) |
 | `validation/` | scripts that run SuperMix's engines under Wine and compare results, plus `supermix-runs/`, the reference results |

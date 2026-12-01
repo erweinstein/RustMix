@@ -312,7 +312,12 @@ pub fn fit_linear(spec: &Spec, data: &Dataset) -> Result<Fit, String> {
         (gg, ii)
     };
     let conv = spec.opt_f64("converge", 1e-4);
-    let maxit = spec.opt_usize("maxiter", 100);
+    // SuperMix's Maxiter counts its EM iterations, which come before the Fisher scoring
+    // iterations; 0 EM iterations still means scoring to convergence
+    let maxit = match spec.opt_usize("maxiter", 100) {
+        0 => 100,
+        m => m,
+    };
     let mut cur = gls_at(&to_tv(&fv, &acols, &b0)).ok_or("the starting values give a covariance matrix that isn't positive definite")?;
     let start_ll = cur.ll;
     let start_theta: Vec<f64> = cur.beta.clone();
@@ -567,7 +572,11 @@ pub fn fit_linear_ar(spec: &Spec, data: &Dataset) -> Result<Fit, String> {
     let form = spec.errorform.clone().unwrap_or_else(|| "ar1".into()).replace('_', "").to_lowercase();
     let tt = ds.time.clone().ok_or("TimeVar= is needed for autocorrelated errors")?;
     let tmin = tt.iter().cloned().fold(f64::INFINITY, f64::min);
-    let x = &ds.x;
+    // aliased fixed effects are fixed at 0, as in the model without autocorrelation
+    let aliased_x = aliased_cols(&ds.x);
+    let keepx: Vec<usize> = (0..ds.x.len()).filter(|j| !aliased_x.contains(j)).collect();
+    let xk: Vec<Vec<f64>> = keepx.iter().map(|j| ds.x[*j].clone()).collect();
+    let x = &xk;
     let y = &ds.y;
     let n = y.len();
     let p = x.len();
@@ -638,7 +647,12 @@ pub fn fit_linear_ar(spec: &Spec, data: &Dataset) -> Result<Fit, String> {
     let free: Vec<usize> = if estimate_ac { (0..nv).collect() } else { (0..=np2).collect() };
     let ok_ac = |a: &[f64]| a.iter().all(|v| v.abs() < 0.999);
     let conv = spec.opt_f64("converge", 1e-4);
-    let maxit = spec.opt_usize("maxiter", 100);
+    // SuperMix's Maxiter counts its EM iterations, which come before the Fisher scoring
+    // iterations; 0 EM iterations still means scoring to convergence
+    let maxit = match spec.opt_usize("maxiter", 100) {
+        0 => 100,
+        m => m,
+    };
     let mut cur = gls_at(&par).ok_or("the starting values give a covariance matrix that isn't positive definite")?;
     let start_ll = cur.ll;
     let start_theta = cur.beta.clone();
@@ -702,9 +716,14 @@ pub fn fit_linear_ar(spec: &Spec, data: &Dataset) -> Result<Fit, String> {
     let mut vn: Vec<String> = vech_names(&ds.z2names).into_iter().map(|s| format!("{s} (2)")).collect();
     vn.push("Residual".into());
     vn.extend((1..=na).map(|k| format!("AutoCor{k}")));
-    let mut theta = cur.beta.clone();
+    let p0 = ds.x.len();
+    let mut theta = vec![0.0; p0];
+    let mut se = vec![0.0; p0];
+    for (k, j) in keepx.iter().enumerate() {
+        theta[*j] = cur.beta[k];
+        se[*j] = vb[(k, k)].max(0.0).sqrt();
+    }
     theta.extend(&par);
-    let mut se: Vec<f64> = vb.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect();
     se.extend(vv.diag_vec().iter().map(|x| x.max(0.0).sqrt()));
     let mut fit = Fit {
         spec: spec.clone(),
@@ -719,9 +738,10 @@ pub fn fit_linear_ar(spec: &Spec, data: &Dataset) -> Result<Fit, String> {
         fnames: ds.xnames.clone(),
         vnames: vn,
         rnames: ds.z2names.clone(),
-        nf: p,
+        nf: p0,
         q: q2,
         q1: 1,
+        aliased_fixed: aliased_x,
         j: units.len(),
         vcov_fixed: vb,
         vcov_var: vv,

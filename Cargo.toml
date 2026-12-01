@@ -1,5 +1,5 @@
 [workspace]
-members = ["core"]
+members = ["core", "app", "app/launcher"]
 # the R package's own Rust crate (rustmix/src/rust) builds on its own, through R CMD INSTALL
 exclude = ["rustmix"]
 resolver = "2"
