@@ -351,6 +351,9 @@ fn other_programs_data_files() {
     for e in std::fs::read_dir(&dir).unwrap() {
         let p = e.unwrap().path();
         let name = p.file_name().unwrap().to_string_lossy().to_string();
+        if name.ends_with(".md") || name.starts_with('.') {
+            continue;
+        }
         let d = data::read_any(&name, &std::fs::read(&p).unwrap()).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!(d.nrow(), 5, "{name}");
         let col = |n: &str| d.col(n).unwrap_or_else(|| panic!("{name}: no {n}")).to_vec();
