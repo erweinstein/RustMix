@@ -1,0 +1,16 @@
+[package]
+name = "rustmix-app"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "RustMix: SuperMix's mixed-effects models in the browser (the app)"
+
+[dependencies]
+dioxus = { version = "=0.7.9" }
+rustmix-core = { path = "../core" }
+base64 = "0.22"
+
+[features]
+default = []
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]

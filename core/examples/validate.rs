@@ -31,7 +31,7 @@ fn main() {
             for m in mums {
                 let stem = m.file_stem().unwrap().to_string_lossy().to_string();
                 let key = format!("{tag}_{}_{stem}", fo.file_name().unwrap().to_string_lossy());
-                if !key.contains(&filt) {
+                if !key.contains(&filt) || std::env::var("SKIP").map(|v| v.split(',').any(|x| key.contains(x))).unwrap_or(false) {
                     continue;
                 }
                 let txt = String::from_utf8_lossy(&std::fs::read(&m).unwrap()).to_string();
