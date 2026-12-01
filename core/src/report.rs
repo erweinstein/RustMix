@@ -357,8 +357,7 @@ fn categorical(fit: &Fit, stem: &str, when: &str) -> String {
     }
     if let Some(pa) = &fit.pa {
         s += "\n\n                        Population Average Estimates\n";
-        s += "                (marginalized as in Hedeker et al., 2018; SuperMix's own\n";
-        s += "                 procedure can give slightly different values)\n\n";
+        s += "                (marginalized as in Hedeker et al., 2018, by SuperMix 2.1's rule)\n\n";
         let mut se = pa.se.clone();
         se.resize(nf, 0.0);
         let mut th = pa.theta.clone();

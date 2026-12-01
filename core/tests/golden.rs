@@ -198,3 +198,33 @@ fn nadap_counts_supermix_rule() {
     let f = fit::fit(&sp, &d, 1).unwrap();
     dev_close(&f, 406.32475, 2e-3);
 }
+
+#[test]
+fn nominal_population_average_supermix_rule() {
+    // SuperMix 2.1's nominal population-average estimates (compat): one standard-normal effect per
+    // random term shared by the categories, scaled by each category's own SD (covariances ignored),
+    // and its SEs from its covariance matrix read with the shared-effect model's layout
+    let (mut sp, d) = load_mum("examples/primer/Nominal/sdhouse.mum");
+    sp.compat = true;
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let pa = fit::pop_ave(&f).unwrap();
+    let out = text(&root().join("rustmix/inst/extdata/sdhouse.out"));
+    let tab = out.split("Population Average Estimates").nth(1).unwrap().split("Odds Ratio").next().unwrap();
+    let sm: Vec<(f64, f64)> = tab
+        .lines()
+        .filter_map(|l| {
+            let w: Vec<&str> = l.split_whitespace().collect();
+            (w.len() == 5).then(|| (w[1].parse().ok(), w[2].parse().ok())).and_then(|(a, b)| Some((a?, b?)))
+        })
+        .collect();
+    assert_eq!(sm.len(), 16);
+    for (k, (a, b)) in sm.iter().enumerate() {
+        assert!((pa.theta[k] - a).abs() < 3e-4 && (pa.se[k] - b).abs() < 3e-4, "row {k}: {} ({}) vs SuperMix {a} ({b})", pa.theta[k], pa.se[k]);
+    }
+    // the usual rule integrates over the full covariance matrix: smaller attenuation here
+    sp.compat = false;
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let pa = fit::pop_ave(&f).unwrap();
+    assert!(pa.theta.iter().chain(&pa.se).all(|x| x.is_finite()));
+    assert!((pa.theta[0] - sm[0].0).abs() > 0.01);
+}

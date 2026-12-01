@@ -1228,6 +1228,144 @@ fn rand_var(fit: &Fit, theta: &[f64], i: usize) -> Vec<f64> {
     s
 }
 
+/// Nominal models, SuperMix's population-average rule: for record i, one direction per random
+/// term (level 2, then level 3), category c's loading z_r * sqrt(Phi[(c, r), (c, r)]). Returns the
+/// nch x nd loadings (column k for direction k) and nd.
+fn shared_dirs(fit: &Fit, theta: &[f64], i: usize, nch: usize) -> (Vec<f64>, usize) {
+    let ds = &fit.design;
+    let nf = fit.channels.as_ref().map(|c| c.nf).unwrap_or(fit.nf);
+    let mut out = vec![0.0; nch * nch];
+    let mut k = 0;
+    let none = vec![];
+    let (sg2, sg3) = fit.shared_signs.as_ref().map(|(a, b)| (a, b)).unwrap_or((&none, &none));
+    let mut add = |z: &[Vec<f64>], q: usize, off: usize, sg: &[f64]| {
+        if q == 0 {
+            return;
+        }
+        let qz = z.len();
+        let phi = unvech(&theta[off..off + q * (q + 1) / 2], q);
+        for r in 0..qz {
+            if k >= nch {
+                break;
+            }
+            for c in 0..nch {
+                let sign = sg.get(c * qz + r).copied().unwrap_or(1.0);
+                out[c + k * nch] = z[r][i] * sign * phi[(c * qz + r, c * qz + r)].max(0.0).sqrt();
+            }
+            k += 1;
+        }
+    };
+    add(&ds.z2, fit.q, nf, sg2);
+    if fit.levels == 3 {
+        add(&ds.z3, fit.q3, nf + fit.q * (fit.q + 1) / 2, sg3);
+    }
+    (out, k)
+}
+
+/// Nominal models: the free parameters in the order of SuperMix's covariance matrix, as
+/// positions in theta. The independent pattern's shared-effect model: category by category (its
+/// fixed effects, its level-2 variances, its level-3 variances). Otherwise: the distinct FixPat
+/// codes, then the level-3 and level-2 variance terms (as in the .est file).
+fn sm_free(fit: &Fit) -> Option<Vec<usize>> {
+    let nf = fit.nf;
+    let nch = fit.channels.as_ref()?.nch;
+    let codes = fix_codes(&fit.spec, nf).ok()?;
+    let off3 = nf + fit.q * (fit.q + 1) / 2;
+    let mut free: Vec<usize> = Vec::new();
+    if fit.shared_signs.is_some() {
+        if nf % nch != 0 {
+            return None;
+        }
+        let p = nf / nch;
+        let (qz2, qz3) = (fit.design.z2.len(), if fit.levels == 3 { fit.design.z3.len() } else { 0 });
+        for c in 0..nch {
+            for k in c * p..(c + 1) * p {
+                if codes[k] != 0 && !codes[..k].contains(&codes[k]) {
+                    free.push(k);
+                }
+            }
+            for r in 0..qz2 {
+                let d = c * qz2 + r;
+                free.push(nf + d * (d + 1) / 2 + d);
+            }
+            for r in 0..qz3 {
+                let d = c * qz3 + r;
+                free.push(off3 + d * (d + 1) / 2 + d);
+            }
+        }
+        return Some(free);
+    }
+    let mut first: Vec<(i64, usize)> = Vec::new();
+    for (k, c) in codes.iter().enumerate() {
+        if *c != 0 && !codes[..k].contains(c) {
+            first.push((*c, k));
+        }
+    }
+    first.sort();
+    free.extend(first.iter().map(|x| x.1));
+    let block = |q: usize, off: usize, ind: bool, free: &mut Vec<usize>| {
+        for r in 0..q {
+            for c in 0..=r {
+                if !ind || r == c {
+                    free.push(off + r * (r + 1) / 2 + c);
+                }
+            }
+        }
+    };
+    if fit.levels == 3 {
+        block(fit.q3, off3, fit.spec.cov3pattype.as_deref() == Some("independent"), &mut free);
+    }
+    block(fit.q, nf, fit.spec.cov2pattype.as_deref() == Some("independent"), &mut free);
+    Some(free)
+}
+
+/// SuperMix 2.1's nominal population-average SEs: its covariance matrix of the free parameters
+/// (sm_free) read with the shared-effect model's layout (category c: its p fixed effects, its
+/// level-2 variances, its level-3 variances) whatever the model, expanded to theta; covariance
+/// terms get nothing. Right for the independent pattern, misread for any other layout.
+fn sm_nominal_vcov(fit: &Fit) -> Option<Mat> {
+    let nch = fit.channels.as_ref()?.nch;
+    let free = sm_free(fit)?;
+    let na = free.len();
+    let nt = fit.theta.len();
+    let nf = fit.nf;
+    if nf % nch != 0 {
+        return None;
+    }
+    let p = nf / nch;
+    let (qz2, qz3) = (fit.design.z2.len(), if fit.levels == 3 { fit.design.z3.len() } else { 0 });
+    let bl = p + qz2 + qz3;
+    let mut m: Vec<Option<usize>> = vec![None; nt];
+    for k in 0..nf {
+        m[k] = Some((k / p) * bl + k % p);
+    }
+    let diag = |q: usize, off: usize, qz: usize, first: usize, m: &mut Vec<Option<usize>>| {
+        for c in 0..nch {
+            for r in 0..qz {
+                let d = c * qz + r;
+                if d < q {
+                    m[off + d * (d + 1) / 2 + d] = Some(c * bl + p + first + r);
+                }
+            }
+        }
+    };
+    diag(fit.q, nf, qz2, 0, &mut m);
+    if fit.levels == 3 {
+        diag(fit.q3, nf + fit.q * (fit.q + 1) / 2, qz3, qz2, &mut m);
+    }
+    let mut v = Mat::zeros(nt, nt);
+    for i in 0..nt {
+        for j in 0..nt {
+            if let (Some(a), Some(b)) = (m[i], m[j]) {
+                if a < na && b < na {
+                    v[(i, j)] = fit.vcov[(free[a], free[b])];
+                }
+            }
+        }
+    }
+    Some(v)
+}
+
 fn pa_beta(fit: &Fit, theta: &[f64], gh: &(Vec<f64>, Vec<f64>)) -> Option<Vec<f64>> {
     let fam = fit.fam?;
     let ch = fit.channels.as_ref()?;
@@ -1238,9 +1376,32 @@ fn pa_beta(fit: &Fit, theta: &[f64], gh: &(Vec<f64>, Vec<f64>)) -> Option<Vec<f6
     let p = ds.x.len();
     let sp = std::f64::consts::PI.sqrt();
     let s2 = std::f64::consts::SQRT_2;
-    let marg = |e: f64, v: f64| -> f64 {
+    let marg1 = |e: f64, v: f64| -> f64 {
         let sd = (2.0 * v.max(0.0)).sqrt();
         gh.0.iter().zip(&gh.1).map(|(x, w)| w * link_cdf(link, e + sd * x)).sum::<f64>() / sp
+    };
+    // With several level-2 random effects SuperMix integrates over all of them, a product of the
+    // Gauss-Hermite rule in each dimension at Phi's Cholesky factor, not over the single direction
+    // z'v (the two agree exactly, but not with 6 points)
+    let q = fit.q;
+    let prod: Option<(Mat, Vec<f64>, Vec<f64>)> = if q >= 2 && fit.levels == 2 && matches!(fam, Fam::Binary | Fam::Ordinal) {
+        let l = unvech(&theta[ch.nf..ch.nf + q * (q + 1) / 2], q).chol()?;
+        let (z, lw) = glmm::grid(&gh.0, &gh.1, q);
+        let tot: f64 = lw.iter().map(|x| x.exp()).sum();
+        Some((l, z, lw.iter().map(|x| x.exp() / tot).collect()))
+    } else {
+        None
+    };
+    let marg = |i: usize, e: f64, v: f64| -> f64 {
+        match &prod {
+            None => marg1(e, v),
+            Some((l, z, w)) => {
+                let zi: Vec<f64> = (0..q).map(|r| ds.z2[r][i]).collect();
+                // z_i' L: the loading of each standardized dimension
+                let a: Vec<f64> = (0..q).map(|c| (c..q).map(|r| zi[r] * l[(r, c)]).sum::<f64>()).collect();
+                w.iter().enumerate().map(|(k, wk)| wk * link_cdf(link, e + s2 * (0..q).map(|d| a[d] * z[k * q + d]).sum::<f64>())).sum()
+            }
+        }
     };
     let xrow = |i: usize| -> Vec<f64> { (0..p).map(|f| ds.x[f][i]).collect() };
     match fam {
@@ -1250,7 +1411,7 @@ fn pa_beta(fit: &Fit, theta: &[f64], gh: &(Vec<f64>, Vec<f64>)) -> Option<Vec<f6
             for i in 0..n {
                 let v = rand_var(fit, theta, i)[0];
                 let e = eta[i][0];
-                let t = if fam == Fam::Binary { link_inv(link, marg(e, v)) } else { e + 0.5 * v };
+                let t = if fam == Fam::Binary { link_inv(link, marg(i, e, v)) } else { e + 0.5 * v };
                 y.push(t - ds.off[i]);
                 rows.push(xrow(i));
             }
@@ -1264,7 +1425,7 @@ fn pa_beta(fit: &Fit, theta: &[f64], gh: &(Vec<f64>, Vec<f64>)) -> Option<Vec<f6
             for i in 0..n {
                 let v = rand_var(fit, theta, i)[0];
                 for c in 1..=nthr {
-                    lc[c - 1].push(link_inv(link, marg(eta[i][c - 1], v)) - ch.sgn * ds.off[i]);
+                    lc[c - 1].push(link_inv(link, marg(i, eta[i][c - 1], v)) - ch.sgn * ds.off[i]);
                 }
             }
             if k == 0 {
@@ -1281,25 +1442,24 @@ fn pa_beta(fit: &Fit, theta: &[f64], gh: &(Vec<f64>, Vec<f64>)) -> Option<Vec<f6
                 }
                 return Some(out);
             }
-            let mut rows = Vec::with_capacity(n * nthr);
-            let mut y = Vec::with_capacity(n * nthr);
-            for i in 0..n {
-                for c in 1..=nthr {
-                    y.push(lc[c - 1][i]);
-                    let mut r = vec![0.0; ch.nf];
-                    r[c - 1] = 1.0;
-                    for f in 0..p {
-                        r[nthr + f] = ch.sgn * ds.x[f][i];
-                    }
-                    if c >= 2 {
-                        for f in 0..k {
-                            r[nthr + p + (c - 2) * k + f] = ch.sgn * ds.x[f][i];
-                        }
-                    }
-                    rows.push(r);
+            // with threshold interactions too: the slopes and the first threshold from the first
+            // cut point, then at each later cut point its threshold and its interaction terms with
+            // the slopes held there
+            let rows: Vec<Vec<f64>> = (0..n).map(|i| std::iter::once(1.0).chain((0..p).map(|f| ch.sgn * ds.x[f][i])).collect()).collect();
+            let b = ols(&rows, &lc[0])?;
+            let mut out = vec![0.0; ch.nf];
+            out[0] = b[0];
+            out[nthr..nthr + p].copy_from_slice(&b[1..]);
+            for c in 2..=nthr {
+                let rc: Vec<Vec<f64>> = (0..n).map(|i| std::iter::once(1.0).chain((0..k).map(|f| ch.sgn * ds.x[f][i])).collect()).collect();
+                let yc: Vec<f64> = (0..n).map(|i| lc[c - 1][i] - (0..p).map(|f| ch.sgn * ds.x[f][i] * b[1 + f]).sum::<f64>()).collect();
+                let bc = ols(&rc, &yc)?;
+                out[c - 1] = bc[0];
+                for f in 0..k {
+                    out[nthr + p + (c - 2) * k + f] = bc[1 + f];
                 }
             }
-            ols(&rows, &y)
+            Some(out)
         }
         Fam::Nominal => {
             let nch = ch.nch;
@@ -1309,18 +1469,25 @@ fn pa_beta(fit: &Fit, theta: &[f64], gh: &(Vec<f64>, Vec<f64>)) -> Option<Vec<f6
             for i in 0..n {
                 // integrate over the directions the random part actually varies in (its rank)
                 let sv = rand_var(fit, theta, i);
-                let (ev, vecs) = crate::la::sym_eigen(&sv, nch);
+                let (mut ev, mut vecs) = crate::la::sym_eigen(&sv, nch);
+                if fit.spec.compat {
+                    // SuperMix 2.1: one standard-normal effect per random term, shared by the categories
+                    // and scaled by each category's own SD, i.e. the categories' effects taken as
+                    // perfectly correlated whatever Phi's correlations (the independent pattern's
+                    // shared-effect form, applied to every pattern)
+                    let (dirs, nd) = shared_dirs(fit, theta, i, nch);
+                    for k in 0..nch {
+                        ev[k] = if k < nd { 1.0 } else { 0.0 };
+                        for c in 0..nch {
+                            vecs[c + k * nch] = if k < nd { dirs[c + k * nch] } else { 0.0 };
+                        }
+                    }
+                }
                 let emax = ev.iter().cloned().fold(0.0, f64::max);
                 let keep: Vec<usize> = (0..nch).filter(|k| ev[*k] > 1e-10 * emax.max(1e-300) && ev[*k] > 0.0).collect();
                 let r = keep.len();
                 if grids[r].is_none() {
-                    let npt = match r {
-                        0 => 1,
-                        1 => 20,
-                        2 => 15,
-                        3 => 8,
-                        _ => 5,
-                    };
+                    let npt = if r == 0 { 1 } else { gh.0.len() };
                     let (gx, gw) = gauss_hermite(npt);
                     grids[r] = Some(glmm::grid(&gx, &gw, r));
                 }
@@ -1362,18 +1529,21 @@ fn pa_beta(fit: &Fit, theta: &[f64], gh: &(Vec<f64>, Vec<f64>)) -> Option<Vec<f6
 /// Population-average (marginal) estimates: every observation's marginal probability (or mean)
 /// is computed by integrating over the random effects at the estimates, transformed back by the
 /// link, and regressed on the fixed-effect design by least squares (Hedeker et al., 2018);
-/// standard errors by the delta method. SuperMix's own procedure isn't documented; for count
-/// models with a random intercept this is exact, otherwise it can differ from SuperMix's in the
-/// third decimal.
+/// standard errors by the delta method over the fixed effects and the variance terms. This is
+/// SuperMix 2.1's procedure (internals doc 4.2): a 6-point Gauss-Hermite rule whatever NQuadPTS,
+/// a product rule over Phi's Cholesky directions with several random effects, unweighted least
+/// squares over all records, and for ordinal outcomes the slopes and first threshold from the
+/// first cut point with the later thresholds (and threshold interactions) fitted with the slopes
+/// held. Nominal outcomes integrate over the full covariance matrix of the categories' effects.
+/// With `spec.compat`, SuperMix's own mistakes are reproduced: the Poisson SE, the negative
+/// binomial's unit-specific values, and for nominal outcomes its shared-effect rule (categories'
+/// effects perfectly correlated) and its reading of the covariance matrix (sm_nominal_vcov).
 pub fn pop_ave(fit: &Fit) -> Option<PopAve> {
     if fit.q == 0 && fit.q3 == 0 {
         return None;
     }
-    // SuperMix's rule for nominal outcomes gives quite different values (unknown); none shown
-    if fit.fam == Some(Fam::Nominal) {
-        return None;
-    }
-    let gh = gauss_hermite(fit.nq.max(20));
+    // SuperMix integrates with 6 Gauss-Hermite points whatever the model's own number (internals doc 4.2)
+    let gh = gauss_hermite(6);
     let b0 = pa_beta(fit, &fit.theta, &gh)?;
     let nt = fit.theta.len();
     let m = b0.len();
@@ -1392,6 +1562,29 @@ pub fn pop_ave(fit: &Fit) -> Option<PopAve> {
             for r in 0..m {
                 jac[(r, j)] = (bp[r] - bm[r]) / (2.0 * h);
             }
+        }
+    }
+    if fit.spec.compat && fit.fam == Some(Fam::Poisson) {
+        // SuperMix 2.1's SE for the Poisson intercept takes the derivative of beta0 + sigma^2/2 with
+        // respect to sigma^2 as 1, not 1/2 (the SE of beta0 + sigma^2; the estimate itself is right)
+        for j in fit.nf..nt {
+            for r in 0..m {
+                jac[(r, j)] *= 2.0;
+            }
+        }
+    }
+    if fit.spec.compat && fit.fam == Some(Fam::NegBin) {
+        // SuperMix 2.1 prints the unit-specific estimates and SEs unchanged as the negative
+        // binomial model's population-average ones (the log link's sigma^2/2 left out)
+        return Some(PopAve { theta: fit.theta[..m].to_vec(), se: fit.se[..m].to_vec() });
+    }
+    if fit.spec.compat && fit.fam == Some(Fam::Nominal) {
+        // SuperMix 2.1 reads its covariance matrix of the free parameters as if it were laid out
+        // category by category (the category's fixed effects, then its own variances), the layout
+        // of the independent pattern's shared-effect model, whatever the model's own layout
+        if let Some(v) = sm_nominal_vcov(fit) {
+            let v = jac.mul(&v).mul(&jac.t());
+            return Some(PopAve { theta: b0, se: v.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect() });
         }
     }
     let v = jac.mul(&fit.vcov).mul(&jac.t());
@@ -1628,4 +1821,9 @@ pub fn fit_nominal_shared(spec: &Spec, data: &Dataset, threads: usize) -> Result
     fit.channels = Some(ch);
     fit.pa = pop_ave(&fit);
     Ok(fit)
+}
+
+/// (validation) sm_free for the pa_check example
+pub fn sm_free_pub(fit: &Fit) -> Option<Vec<usize>> {
+    if fit.fam == Some(Fam::Nominal) { sm_free(fit) } else { None }
 }

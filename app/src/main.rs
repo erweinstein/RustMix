@@ -858,11 +858,11 @@ fn Setup(s: S) -> Element {
                         }
                         label { class: "k", "Number of quadrature points" }
                         input { r#type: "number", min: "1", max: "100", value: "{o(\"nquadpts\", \"10\")}", oninput: move |e| { let v = e.value(); set(Box::new(move |sp: &mut Spec| sp.set_opt("nquadpts", &v))); } }
-                        if m == "count" && o("method", "ADAP").eq_ignore_ascii_case("NADAP") {
-                            label { class: "k", "SuperMix's rule" }
-                            label { class: "chk", title: "SuperMix 2.1's non-adaptive quadrature for counts puts the points too close together and its weights don't add to 1; tick to reproduce its numbers",
+                        if m == "count" || m == "nominal" {
+                            label { class: "k", "SuperMix's rules" }
+                            label { class: "chk", title: if m == "count" { "Where SuperMix 2.1 is wrong for count models: its non-adaptive quadrature puts the points too close together and its weights don't add to 1, its population-average SE for the Poisson intercept takes the wrong derivative, and for the negative binomial it repeats the unit-specific estimates. Tick to reproduce its numbers." } else { "Where SuperMix 2.1 is wrong for nominal models: its population-average estimates ignore the covariances of the categories' random effects, and its standard errors misread its covariance matrix (except with the independent pattern). Tick to reproduce its numbers." },
                                 input { r#type: "checkbox", checked: sp.compat, onchange: move |e| { let v = e.checked(); set(Box::new(move |sp: &mut Spec| sp.compat = v)); } }
-                                "Reproduce SuperMix 2.1's non-adaptive rule for counts" }
+                                if m == "count" { "Reproduce SuperMix 2.1's non-adaptive rule and population-average estimates for counts" } else { "Reproduce SuperMix 2.1's population-average estimates for nominal outcomes" } }
                         }
                     }
                     label { class: "k", "Convergence criterion" }
@@ -1175,7 +1175,7 @@ fn Differences() -> Element {
             h3 { "How RustMix differs from SuperMix" }
             p { "RustMix reads SuperMix's spreadsheets, model setups and syntax files, fits the same models and writes the output and results files in SuperMix's layouts. Its estimates match SuperMix's to the printed digits on SuperMix's examples (the RustMix repository lists the checks); where they differ, RustMix has found a higher likelihood." }
             ul {
-                li { "Population-average estimates: the marginal probabilities (or means) are regressed on the fixed effects, as in Hedeker et al. (2018); for ordinal outcomes the slopes come from the first cut point. This matches SuperMix on its three-level examples and Poisson models; on SCHIZX1 it differs in the third decimal. Their standard errors are by the delta method. None are shown for nominal outcomes yet." }
+                li { "Population-average estimates follow SuperMix 2.1's rule (6-point quadrature, least squares of the marginal logits on the fixed effects, delta-method standard errors) and match it on its examples. Where SuperMix is wrong, RustMix gives the correct values unless the Configuration tab's compatibility option is on: the Poisson intercept's standard error, the negative binomial model (SuperMix repeats the unit-specific values), and nominal models with correlated random effects (SuperMix ignores the covariances and misreads its covariance matrix for the standard errors)." }
                 li { "The Pearson chi-square of the model without random effects agrees with SuperMix for binary and count outcomes; for ordinal and nominal outcomes SuperMix uses a formula not yet identified." }
                 li { "Three-level categorical models start from the two-level fit and use a quasi-Newton stage on the Cholesky factors before Newton steps, so they can reach a higher maximum than SuperMix (e.g. tvb2)." }
                 li { "Not yet: the unidimensional covariance pattern (treated as correlated), transforms, the graphics, scale estimation for count and binomial models, results files for continuous models' empirical Bayes estimates, and reading Excel, SPSS and Stata files (save them as .csv)." }
