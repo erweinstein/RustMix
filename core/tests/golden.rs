@@ -228,3 +228,20 @@ fn nominal_population_average_supermix_rule() {
     assert!(pa.theta.iter().chain(&pa.se).all(|x| x.is_finite()));
     assert!((pa.theta[0] - sm[0].0).abs() > 0.01);
 }
+
+#[test]
+fn pearson_chi_square_without_random_effects() {
+    // SuperMix's Pearson chi-square for ordinal and nominal outcomes: a binary term
+    // (I_k - p_k)^2 / (p_k (1 - p_k)) for each category but the last (ordinal) or the reference
+    // (nominal). The model without random effects keeps the FixPat ties (sdhouse). SuperMix stops
+    // that fit a little earlier, hence the tolerance.
+    let (sp, d) = load_inp("SCHIZX1");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let p = f.fixed0.as_ref().unwrap().pearson;
+    assert!((p - 4426.4742).abs() < 0.1, "SCHIZX1 Pearson {p} vs SuperMix 4426.4742");
+    let (sp, d) = load_mum("examples/primer/Nominal/sdhouse.mum");
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let f0 = f.fixed0.as_ref().unwrap();
+    assert!((f0.pearson - 2583.7078).abs() < 0.1, "sdhouse Pearson {} vs SuperMix 2583.7078", f0.pearson);
+    assert!((f0.theta[13] - f0.theta[14]).abs() < 1e-12 && (f0.theta[13] - 0.600324).abs() < 2e-3, "sdhouse's tied coefficients {} {}", f0.theta[13], f0.theta[14]);
+}

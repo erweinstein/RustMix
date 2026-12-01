@@ -266,6 +266,25 @@ struct Ev {
 }
 
 /// Newton-Raphson with step-halving (R's .newton); f(theta, need) gives (ll, grad, hess)
+/// the model without random effects under the FixPat constraints (ties, values fixed at their
+/// starting values), as SuperMix fits it: (theta, lnL, covariance matrix over theta, iterations)
+fn newton_fixpat(f: &dyn Fn(&[f64], u8) -> Option<(f64, Vec<f64>, Vec<f64>)>, theta0: &[f64], codes: &[i64], conv: f64, maxit: usize) -> Result<(Vec<f64>, f64, Mat, usize), String> {
+    if codes.iter().enumerate().all(|(k, c)| *c == k as i64 + 1) {
+        let (t, ll, h, it) = newton(f, theta0, conv, maxit)?;
+        return Ok((t, ll, h.scale(-1.0).safe_inv(), it));
+    }
+    let pm = PMap::new(codes, theta0);
+    let g = |fr: &[f64], need: u8| -> Option<(f64, Vec<f64>, Vec<f64>)> {
+        let r = f(&pm.theta(fr), need)?;
+        let gr = if need >= 1 { pm.grad(&r.1) } else { vec![] };
+        let he = if need >= 2 { pm.hess(&r.2).d } else { vec![] };
+        Some((r.0, gr, he))
+    };
+    let fr0: Vec<f64> = pm.free_index.iter().map(|i| theta0[*i]).collect();
+    let (fr, ll, h, it) = newton(&g, &fr0, conv, maxit)?;
+    Ok((pm.theta(&fr), ll, pm.expand(&h.scale(-1.0).safe_inv()), it))
+}
+
 fn newton(f: &dyn Fn(&[f64], u8) -> Option<(f64, Vec<f64>, Vec<f64>)>, theta0: &[f64], conv: f64, maxit: usize) -> Result<(Vec<f64>, f64, Mat, usize), String> {
     let n = theta0.len();
     let mut theta = theta0.to_vec();
@@ -389,8 +408,7 @@ pub fn fit2(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> 
         let d = data2(&family, &ch, &ds, &ptr, &w2, 0, &ch.c0, &empty);
         glmm::total(&d, t, &gx, &gw, &empty, &empty, need, threads).ok().map(|r| (r.ll, r.grad, r.hess))
     };
-    let (t0, ll0, h0, it0) = newton(&f0, &th0, conv, maxit)?;
-    let v0 = h0.scale(-1.0).safe_inv();
+    let (t0, ll0, v0, it0) = newton_fixpat(&f0, &th0, &fix_codes(spec, nf)?, conv, maxit)?;
     let pearson = pearson_chi(famc, link, alpha, &ch, &ds, &t0);
     let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson };
     // 2. starting values for the variance components
@@ -1133,14 +1151,17 @@ fn pearson_chi(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: 
             Fam::Ordinal => {
                 let c = ch.cats.len();
                 let yc = ch.y[i] as usize;
+                // SuperMix: a binary Pearson term (I_k - p_k)^2 / (p_k (1 - p_k)) for each category but
+                // the last. (With a censor variable SuperMix's value isn't reproduced yet: this treats a
+                // censored record as an event in its category, which comes closest.)
                 let mut prev = 0.0;
                 let mut t = 0.0;
-                for k in 1..=c {
-                    let cum = if k < c { link_cdf(link, e[k - 1]) } else { 1.0 };
-                    let pk = (cum - prev).max(1e-12);
+                for k in 1..c {
+                    let cum = link_cdf(link, e[k - 1]);
+                    let pk = (cum - prev).clamp(1e-12, 1.0 - 1e-12);
                     prev = cum;
                     let ind = if k == yc { 1.0 } else { 0.0 };
-                    t += (ind - pk).powi(2) / pk;
+                    t += (ind - pk).powi(2) / (pk * (1.0 - pk));
                 }
                 t
             }
@@ -1148,11 +1169,13 @@ fn pearson_chi(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: 
                 let mx = e.iter().cloned().fold(0.0, f64::max);
                 let den: f64 = (-mx).exp() + e.iter().map(|v| (v - mx).exp()).sum::<f64>();
                 let yc = ch.y[i] as usize;
+                // SuperMix: a binary Pearson term (I_c - p_c)^2 / (p_c (1 - p_c)) for each category
+                // but the reference
                 let mut t = 0.0;
-                for k in 0..=e.len() {
-                    let pk = if k == 0 { (-mx).exp() / den } else { (e[k - 1] - mx).exp() / den };
+                for k in 1..=e.len() {
+                    let pk = (e[k - 1] - mx).exp() / den;
                     let ind = if k == yc { 1.0 } else { 0.0 };
-                    t += (ind - pk).powi(2) / pk.max(1e-12);
+                    t += (ind - pk).powi(2) / (pk * (1.0 - pk)).max(1e-12);
                 }
                 t
             }
@@ -1693,8 +1716,7 @@ pub fn fit_nominal_shared(spec: &Spec, data: &Dataset, threads: usize) -> Result
         let d = data2(&family, &ch, &ds, &ptr, &w2, 0, &ch.c0, &empty);
         glmm::total(&d, t, &gx, &gw, &empty, &empty, need, threads).ok().map(|r| (r.ll, r.grad, r.hess))
     };
-    let (t0, ll0, h0, it0) = newton(&f0, &th0, conv, maxit)?;
-    let v0 = h0.scale(-1.0).safe_inv();
+    let (t0, ll0, v0, it0) = newton_fixpat(&f0, &th0, &fix_codes(spec, nf)?, conv, maxit)?;
     let pearson = pearson_chi(famc, link, 1.0, &ch, &ds, &t0);
     let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson };
     let mut u = t0.clone();
