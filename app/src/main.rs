@@ -11,6 +11,8 @@ use rustmix_core::spec::{self, Spec};
 use rustmix_core::{report, results};
 use std::rc::Rc;
 
+mod graphs;
+
 const CSS: Asset = asset!("/assets/main.css");
 
 /// SuperMix's own example files (SSI's public examples), built in
@@ -86,6 +88,7 @@ struct S {
     busy: Signal<bool>,
     dialog: Signal<u8>,
     pending: Signal<Option<Spec>>,
+    graph: Signal<graphs::G>,
 }
 
 const MODELS: [(&str, &str); 5] = [("continuous", "Continuous"), ("binary", "Binary"), ("ordinal", "Ordinal"), ("nominal", "Nominal"), ("count", "Count")];
@@ -537,6 +540,7 @@ fn App() -> Element {
         busy: use_signal(|| false),
         dialog: use_signal(|| 0),
         pending: use_signal(|| None),
+        graph: use_signal(graphs::G::default),
     };
     use_effect(|| {
         let _ = document::eval(A11Y_JS);
@@ -622,6 +626,19 @@ fn App() -> Element {
                         }
                     }
                     div { class: "menu", role: "none",
+                        span { class: "menu-title", role: "menuitem", tabindex: "0", "aria-haspopup": "menu", "Graphs" }
+                        div { class: "menu-items", role: "menu", onclick: close_menus,
+                            button { role: "menuitem", disabled: !have_data, onclick: move |_| open_graph(s, 0), "Exploratory (trends)" }
+                            button { role: "menuitem", disabled: !have_data, onclick: move |_| open_graph(s, 1), "Univariate (bar, pie, histogram)" }
+                            button { role: "menuitem", disabled: !have_data, onclick: move |_| open_graph(s, 2), "Bivariate (scatter, line, box plots)" }
+                            button { role: "menuitem", disabled: !have_data, onclick: move |_| open_graph(s, 3), "Multivariate (scatter-plot matrix)" }
+                            hr {}
+                            button { role: "menuitem", disabled: !have_fit, onclick: move |_| open_graph(s, 4), "Model equations" }
+                            button { role: "menuitem", disabled: !have_fit, onclick: move |_| open_graph(s, 5), "Residuals" }
+                            button { role: "menuitem", disabled: !have_fit, onclick: move |_| open_graph(s, 6), "Confidence intervals of the EB estimates" }
+                        }
+                    }
+                    div { class: "menu", role: "none",
                         span { class: "menu-title", role: "menuitem", tabindex: "0", "aria-haspopup": "menu", "Help" }
                         div { class: "menu-items", role: "menu", onclick: close_menus,
                             button { role: "menuitem", onclick: move |_| s.dialog.set(1), "How RustMix differs from SuperMix" }
@@ -646,6 +663,8 @@ fn App() -> Element {
                             button { disabled: !have_fit, onclick: move |_| s.view.set(2), "Output" small { "{stem}.out" } } }
                         li { class: if view == 3 { "on" } else { "" },
                             button { disabled: !have_fit, onclick: move |_| s.view.set(3), "Results files" small { "{s.files.read().len()} files" } } }
+                        li { class: if view == 4 { "on" } else { "" },
+                            button { disabled: !have_data, onclick: move |_| s.view.set(4), "Graph" small { "Graphs menu" } } }
                     }
                     if have_data {
                         div { class: "btns",
@@ -658,7 +677,8 @@ fn App() -> Element {
                         0 => rsx! { DataSheet { s } },
                         1 => rsx! { Setup { s } },
                         2 => rsx! { Output { s } },
-                        _ => rsx! { Files { s } },
+                        3 => rsx! { Files { s } },
+                        _ => rsx! { Graphs { s } },
                     }
                 }
             }
@@ -1303,7 +1323,7 @@ fn Differences() -> Element {
                 li { "Linear transforms (the Linear Transforms tab) give SuperMix's estimates and standard errors. For the population-average estimates of ordinal models SuperMix's standard errors of the transforms don't follow from its own covariance matrix; RustMix's do. A setup file whose grid has more rows than SuperMix's setup window reads (the Primer's suspend1) is read as it was filled in." }
                 li { "The unidimensional covariance pattern is fitted as correlated: SuperMix 2.1's continuous engine does the same, and its categorical engine rejects the pattern." }
                 li { "Excel, OpenDocument, SPSS and Stata files are read directly (the first worksheet, with the names in the first row; SPSS's user-missing values and Stata's missing values become missing)." }
-                li { "Not yet: the graphics." }
+                li { "Graphs (the Graphs menu) are drawn in the app and saved as SVG; SuperMix's .mug graph files and its 3-D bar chart are not supported." }
             }
         }
     }
@@ -1318,6 +1338,181 @@ fn About() -> Element {
             p { "RustMix is not SuperMix and is not affiliated with SSI. The example files in the Examples menu are SSI's public SuperMix examples." }
             p { "Hedeker, D., du Toit, S. H. C., Demirtas, H., & Gibbons, R. D. (2018). A note on marginalization of regression parameters from mixed models of binary outcomes. ", em { "Biometrics, 74" } "(1), 354\u{2013}361." }
             p { class: "note", "Version {env!(\"CARGO_PKG_VERSION\")}. Source: https://github.com/erweinstein/RustMix" }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// graphs
+
+fn open_graph(mut s: S, kind: u8) {
+    let mut g = s.graph.read().clone();
+    if g.kind != kind {
+        g.kind = kind;
+        g.sub = 0;
+        g.unit = 0;
+    }
+    // sensible first choices
+    let sp = s.spec.read().clone();
+    if g.y.is_empty() {
+        g.y = sp.dependent.first().cloned().unwrap_or_default();
+    }
+    if kind >= 4 {
+        if let Some(f) = s.fit.read().as_ref() {
+            if !f.design.xnames.contains(&g.x) {
+                g.x = f.design.xnames.iter().find(|n| !n.eq_ignore_ascii_case("intercept")).cloned().unwrap_or_default();
+            }
+            if !g.group.is_empty() && !f.design.xnames.contains(&g.group) && sp.level2id.first() != Some(&g.group) {
+                g.group.clear();
+            }
+        }
+    }
+    if kind == 5 && sp.level2id.first() == Some(&g.group) {
+        g.group.clear();
+    }
+    if kind == 0 && g.group.is_empty() {
+        g.group = sp.level2id.first().cloned().unwrap_or_default();
+    }
+    s.graph.set(g);
+    s.view.set(4);
+}
+
+#[component]
+fn Graphs(s: S) -> Element {
+    let mut s = s;
+    let Some(d) = s.data.read().clone() else { return rsx! { p { "Open a data file first." } } };
+    let fit = s.fit.read().clone();
+    let g = s.graph.read().clone();
+    let drawn = graphs::draw(&g, &d, fit.as_deref());
+    let mut set = move |f: Box<dyn FnOnce(&mut graphs::G)>| f(&mut s.graph.write());
+    let names: Vec<String> = d.names.iter().cloned().collect();
+    let model_vars: Vec<String> = match fit.as_deref() {
+        Some(f) => {
+            let mut v: Vec<String> = f.design.xnames.iter().filter(|n| !n.eq_ignore_ascii_case("intercept")).cloned().collect();
+            v.extend(f.spec.level2id.iter().cloned());
+            v
+        }
+        None => vec![],
+    };
+    let kind = g.kind;
+    let pick = |label: &'static str, value: String, opts: Vec<String>, none: Option<&'static str>, field: u8| {
+        rsx! {
+            label { class: "k", "{label}" }
+            select { "aria-label": "{label}",
+                onchange: move |e| { let v = e.value(); set(Box::new(move |g: &mut graphs::G| { match field { 0 => g.y = v, 1 => g.x = v, 2 => { g.group = v; g.unit = 0; } _ => g.color = v } })); },
+                if let Some(n) = none { option { value: "", selected: value.is_empty(), "{n}" } }
+                for o in opts { option { value: "{o}", selected: o == value, "{o}" } }
+            }
+        }
+    };
+    let title = match kind { 0 => "Exploratory graphs", 1 => "Univariate graphs", 2 => "Bivariate graphs", 3 => "Scatter-plot matrix", 4 => "Model equations", 5 => "Residuals", _ => "Confidence intervals" };
+    rsx! {
+        h2 { "{title}" }
+        div { class: "graphwrap",
+            div { class: "form graphform",
+                if graphs::SUBS[kind as usize].len() > 1 {
+                    label { class: "k", "Graph" }
+                    select { "aria-label": "Graph",
+                        onchange: move |e| { let v: u8 = e.value().parse().unwrap_or(0); set(Box::new(move |g: &mut graphs::G| g.sub = v)); },
+                        for (k , t) in graphs::SUBS[kind as usize].iter().enumerate() { option { value: "{k}", selected: g.sub as usize == k, "{t}" } }
+                    }
+                }
+                match kind {
+                    0 => rsx! {
+                        {pick("Y (vertical)", g.y.clone(), names.clone(), None, 0)}
+                        {pick("X (horizontal)", g.x.clone(), names.clone(), None, 1)}
+                        if g.sub < 2 { {pick("Filter (unit ID)", g.group.clone(), names.clone(), None, 2)} }
+                        if g.sub == 2 { {pick("Overlay (groups)", g.group.clone(), names.clone(), Some("(none)"), 2)} }
+                        if g.sub != 2 { {pick("Color by", g.color.clone(), names.clone(), Some("(none)"), 3)} }
+                    },
+                    1 => rsx! {
+                        {pick("Variable", g.x.clone(), names.clone(), None, 1)}
+                        if g.sub == 2 {
+                            label { class: "k", "Bars" }
+                            input { r#type: "number", min: "0", max: "60", value: "{g.bins}", "aria-label": "Number of bars (0: automatic)",
+                                oninput: move |e| { let v = e.value().parse().unwrap_or(0); set(Box::new(move |g: &mut graphs::G| g.bins = v)); } }
+                        }
+                    },
+                    2 => rsx! {
+                        {pick("Y (vertical)", g.y.clone(), names.clone(), None, 0)}
+                        {pick("X (horizontal)", g.x.clone(), names.clone(), None, 1)}
+                        if g.sub < 3 { {pick("Mark by", g.group.clone(), names.clone(), Some("(none)"), 2)} }
+                    },
+                    3 => rsx! {
+                        label { class: "k", "Variables (2 to 6)" }
+                        div { class: "checklist",
+                            for n in names.clone() {
+                                label { class: "chk",
+                                    input { r#type: "checkbox", checked: g.vars.contains(&n),
+                                        onchange: { let n = n.clone(); move |e: FormEvent| { let on = e.checked(); let n = n.clone(); set(Box::new(move |g: &mut graphs::G| { g.vars.retain(|v| v != &n); if on { g.vars.push(n); } })); } } }
+                                    "{n}"
+                                }
+                            }
+                        }
+                    },
+                    4 => rsx! {
+                        {pick("Predictor (horizontal)", g.x.clone(), model_vars.clone(), None, 1)}
+                        {pick("Mark (lines for)", g.group.clone(), model_vars.clone(), Some("(none)"), 2)}
+                        label { class: "k", "Remaining predictors" }
+                        select { "aria-label": "Remaining predictors",
+                            onchange: move |e| { let v = e.value() == "mean"; set(Box::new(move |g: &mut graphs::G| g.at_mean = v)); },
+                            option { value: "zero", selected: !g.at_mean, "Fixed at 0" }
+                            option { value: "mean", selected: g.at_mean, "Fixed at their means" }
+                        }
+                    },
+                    5 => rsx! {
+                        {pick("Mark by", g.group.clone(), model_vars.clone(), Some("(none)"), 2)}
+                        label { class: "k", "Residuals" }
+                        select { "aria-label": "Residuals",
+                            onchange: move |e| { let v = e.value() == "raw"; set(Box::new(move |g: &mut graphs::G| g.raw = v)); },
+                            option { value: "std", selected: !g.raw, "Standardized" }
+                            option { value: "raw", selected: g.raw, "Unstandardized" }
+                        }
+                    },
+                    _ => rsx! {
+                        if let Some(f) = fit.as_deref() {
+                            if f.levels == 3 && !f.eb3_mean.is_empty() {
+                                label { class: "k", "Level" }
+                                select { "aria-label": "Level",
+                                    onchange: move |e| { let v: u8 = e.value().parse().unwrap_or(2); set(Box::new(move |g: &mut graphs::G| { g.level = v; g.effect = 0; })); },
+                                    option { value: "2", selected: g.level != 3, "Level 2" }
+                                    option { value: "3", selected: g.level == 3, "Level 3" }
+                                }
+                            }
+                            label { class: "k", "Random effect" }
+                            select { "aria-label": "Random effect",
+                                onchange: move |e| { let v: usize = e.value().parse().unwrap_or(0); set(Box::new(move |g: &mut graphs::G| g.effect = v)); },
+                                for (k , n) in (if g.level == 3 && !f.eb3_mean.is_empty() { f.r3names.clone() } else { f.rnames.clone() }).into_iter().enumerate() { option { value: "{k}", selected: g.effect == k, "{n}" } }
+                            }
+                        }
+                    },
+                }
+            }
+            match drawn {
+                Ok(dr) => rsx! {
+                    if kind == 0 && g.sub == 0 && dr.units > 1 {
+                        div { class: "runbar slider",
+                            button { class: "act", disabled: g.unit == 0, onclick: move |_| set(Box::new(|g: &mut graphs::G| g.unit = g.unit.saturating_sub(1))), "\u{2190} Previous" }
+                            input { r#type: "range", min: "0", max: "{dr.units - 1}", value: "{g.unit}", "aria-label": "Unit",
+                                oninput: move |e| { let v = e.value().parse().unwrap_or(0); set(Box::new(move |g: &mut graphs::G| g.unit = v)); } }
+                            button { class: "act", disabled: g.unit + 1 >= dr.units, onclick: move |_| set(Box::new(|g: &mut graphs::G| g.unit += 1)), "Next \u{2192}" }
+                        }
+                    }
+                    div { class: "graphbox", dangerous_inner_html: "{dr.svg}" }
+                    div { class: "runbar",
+                        button { class: "act", onclick: { let svg = dr.svg.clone(); let name = format!("{}.svg", s.stem.read()); move |_| download_bytes(&name, "image/svg+xml", graphs::standalone(&svg).as_bytes()) }, "Save as SVG" }
+                    }
+                    details { class: "graphtable",
+                        summary { "The plotted values" }
+                        table { class: "sheet",
+                            for (i , row) in dr.table.iter().enumerate() {
+                                tr { for c in row { if i == 0 { th { "{c}" } } else { td { "{c}" } } } }
+                            }
+                        }
+                    }
+                },
+                Err(e) => rsx! { p { class: "hint", "{e}" } },
+            }
         }
     }
 }

@@ -198,3 +198,11 @@ pre.out { font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; white-space:
 .filelist { display: grid; grid-template-columns: auto auto auto; gap: 4px 14px; align-items: center; justify-content: start; margin-bottom: 10px; }
 .busy { color: var(--rust); font-weight: 600; }
 .warn { background: var(--sel); border-radius: 6px; padding: 6px 10px; margin: 0 0 8px; }
+
+.graphwrap { display: flex; flex-direction: column; gap: 8px; }
+.graphform { max-width: 760px; }
+.graphbox { max-width: 900px; background: var(--pane); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.graphbox svg { width: 100%; height: auto; display: block; }
+.slider input[type=range] { flex: 1; max-width: 420px; }
+.graphtable summary { cursor: pointer; color: var(--muted); }
+.graphtable table { margin-top: 6px; }
