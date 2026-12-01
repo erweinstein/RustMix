@@ -6,7 +6,7 @@
 use crate::data::Dataset;
 use crate::design::{design, runs, Design};
 use crate::fit::Fit;
-use crate::mat::{vech, vech_names, vech_rc, Mat};
+use crate::mat::{unvech, vech, vech_names, vech_rc, Mat};
 use crate::spec::Spec;
 
 /// derivative matrices of a q x q symmetric matrix with respect to its vech elements
@@ -469,8 +469,68 @@ pub fn fit_linear(spec: &Spec, data: &Dataset) -> Result<Fit, String> {
         fit.unit3_ids = top_ids(id3, &top);
     }
     fit.unit_ids = top_ids(&ds.id2, &lev2);
+    if !three && q2 > 0 {
+        let (m, c) = eb_linear(&ds, &z1, &lev2, &fit.theta, p0, q2);
+        fit.eb_mean = m;
+        fit.eb_cov = c;
+    }
     fit.design = ds;
     Ok(fit)
+}
+
+/// two-level models: the level-2 units' empirical Bayes means Phi Z' V^-1 (y - X beta) and
+/// posterior covariances Phi - Phi Z' V^-1 Z Phi, V = Z Phi Z' + diag(z1' Phi1 z1)
+fn eb_linear(ds: &Design, z1: &[Vec<f64>], lev2: &[usize], theta: &[f64], p0: usize, q2: usize) -> (Vec<f64>, Vec<f64>) {
+    let n = ds.y.len();
+    let q1 = z1.len();
+    let n2 = q2 * (q2 + 1) / 2;
+    let phi = unvech(&theta[p0..p0 + n2], q2);
+    let phi1 = unvech(&theta[p0 + n2..p0 + n2 + q1 * (q1 + 1) / 2], q1);
+    let jn = lev2.last().map(|x| x + 1).unwrap_or(0);
+    let (mut mo, mut co) = (vec![0.0; jn * q2], vec![0.0; jn * q2 * q2]);
+    let mut i = 0;
+    while i < n {
+        let j = lev2[i];
+        let mut e = i;
+        while e < n && lev2[e] == j {
+            e += 1;
+        }
+        let m = e - i;
+        // Phi^-1 + Z' R^-1 Z and Z' R^-1 r (the same as the V^-1 forms)
+        let mut a = Mat::zeros(q2, q2);
+        let mut b = vec![0.0; q2];
+        for t in i..e {
+            let mut r1 = 0.0;
+            for u in 0..q1 {
+                for w in 0..q1 {
+                    r1 += z1[u][t] * phi1[(u, w)] * z1[w][t];
+                }
+            }
+            let res = ds.y[t] - ds.off[t] - (0..p0).map(|f| ds.x[f][t] * theta[f]).sum::<f64>();
+            for r in 0..q2 {
+                b[r] += ds.z2[r][t] * res / r1;
+                for c in 0..q2 {
+                    a[(r, c)] += ds.z2[r][t] * ds.z2[c][t] / r1;
+                }
+            }
+        }
+        let _ = m;
+        let pinv = phi.safe_inv();
+        for r in 0..q2 {
+            for c in 0..q2 {
+                a[(r, c)] += pinv[(r, c)];
+            }
+        }
+        let cov = a.safe_inv();
+        for r in 0..q2 {
+            mo[j * q2 + r] = (0..q2).map(|c| cov[(r, c)] * b[c]).sum();
+            for c in 0..q2 {
+                co[j * q2 * q2 + r + c * q2] = cov[(r, c)];
+            }
+        }
+        i = e;
+    }
+    (mo, co)
 }
 
 fn count_runs(run: &[usize]) -> Vec<usize> {

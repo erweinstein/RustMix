@@ -1301,7 +1301,8 @@ fn Differences() -> Element {
                 li { "Three-level categorical models start from the two-level fit and use a quasi-Newton stage on the Cholesky factors before Newton steps, so they can reach a higher maximum than SuperMix (e.g. tvb2)." }
                 li { "Scale estimation for count and binomial models prints SuperMix's \u{3c6} after each table of estimates. SuperMix uses the deviance for both choices; RustMix uses the Pearson chi-square when that is chosen." }
                 li { "Linear transforms (the Linear Transforms tab) give SuperMix's estimates and standard errors. For the population-average estimates of ordinal models SuperMix's standard errors of the transforms don't follow from its own covariance matrix; RustMix's do. A setup file whose grid has more rows than SuperMix's setup window reads (the Primer's suspend1) is read as it was filled in." }
-                li { "Not yet: the unidimensional covariance pattern (treated as correlated), the graphics, results files for continuous models' empirical Bayes estimates, and reading Excel, SPSS and Stata files (save them as .csv)." }
+                li { "The unidimensional covariance pattern is fitted as correlated: SuperMix 2.1's continuous engine does the same, and its categorical engine rejects the pattern." }
+                li { "Not yet: the graphics, empirical Bayes estimates of three-level continuous models, and reading Excel, SPSS and Stata files (save them as .csv)." }
             }
         }
     }

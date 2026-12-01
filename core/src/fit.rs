@@ -120,6 +120,19 @@ impl Fit {
 
 /// Fit the model a specification describes, to `data`
 pub fn fit(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> {
+    let mut f = fit_model(spec, data, threads)?;
+    let uni = [&spec.cov2pattype, &spec.cov3pattype].iter().any(|t| t.as_deref().map(|t| t.to_lowercase().starts_with("unidim")).unwrap_or(false));
+    if uni {
+        f.warnings.push(if spec.model == "continuous" {
+            "The unidimensional covariance pattern is fitted as correlated, as SuperMix 2.1's continuous engine does.".into()
+        } else {
+            "The unidimensional covariance pattern is fitted as correlated; SuperMix 2.1's categorical engine stops with an error for it.".into()
+        });
+    }
+    Ok(f)
+}
+
+fn fit_model(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> {
     if spec.model == "continuous" {
         if spec.autocor.as_deref().map(|a| a != "none").unwrap_or(false) {
             return crate::linear::fit_linear_ar(spec, data);
