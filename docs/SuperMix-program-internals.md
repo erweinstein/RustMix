@@ -109,7 +109,8 @@ Linear predictor: η = x′β + z′v (+ log offset), with v ~ N(0, Φ) at level
 
 ### 4.2 Estimation
 
-1. **The model without random effects** is fitted first and printed (with likelihood-ratio and Pearson chi-squares).
+1. **The model without random effects** is fitted first and printed (with likelihood-ratio and Pearson chi-squares). It keeps the `FixPat` ties (San Diego housing: both SECT8T2 coefficients 0.600324), though its degrees of freedom count the tied coefficients separately (1273 = 1289 − 16).
+   - **Pearson chi-square** (solved Dec 1): binary, Σ (y − n p)²/(n p(1 − p)); counts, Σ (y − μ)²/Var(y). For ordinal and nominal outcomes SuperMix adds a binary Pearson term (I_k − p_k)²/(p_k(1 − p_k)) for each category but one: the last for ordinal outcomes, the reference for nominal ones, where I_k is 1 if the record is in category k. Checked at SuperMix's own estimates, run without random effects to get them to 6 decimals: SCHIZX1 4426.4753 against 4426.4742 (the multinomial Σ (I_k − p_k)²/p_k gives 4490.37, the sum over cumulative splits 4440.37), San Diego housing 2583.7076 against 2583.7078. rustmix's fits converge a little further than SuperMix's, so its values differ in the first or second decimal (SCHIZX1 4426.54, TVOS 4830.33 against 4830.23, NIHS1 19276.81 against 19276.40). **Still open:** ordinal models with a censor variable (suspend1: 7574.4968; treating a censored record as an event in its category gives 7508.29, and none of the other readings tried, with the extra threshold's category or without censored records, comes closer).
 2. **Starting values** come from the MAP procedure (Manual 10.4): posterior modes of v, β given the modes, and Φ from the modes and their curvature, repeated.
 3. **Marginal ML by Gauss-Hermite quadrature.**
    - The parameters are β (with thresholds first for ordinal models) and the non-duplicated elements of Φ, row-wise. **Φ itself** is the parameter, not a Cholesky factor.
@@ -224,6 +225,7 @@ All 2-level categorical examples are fitted with rustmix's Rust engine and compa
 
 ## 7. Open questions
 
+- The Pearson chi-square of ordinal models with a censor variable (4.2).
 - The last 10⁻⁴ in the population-average estimates of the survival model with threshold interactions (smkccd1; 4.2).
 - Three-level categorical models: SuperMix's exact centring of the inner nodes (rustmix matches its −2lnL to 10⁻⁴ or does better; 4.4).
 - The continuous engine's starting-value stage and the Toeplitz form, the `cbctot` setups, and gamma and inverse-Gaussian outcomes (which engine; scale estimation, Manual Table 10.2).
