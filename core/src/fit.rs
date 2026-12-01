@@ -81,6 +81,9 @@ pub struct Fit {
     pub start_ll: Option<f64>,
     pub start_theta: Vec<f64>,
     pub warnings: Vec<String>,
+    /// nominal models with the independent pattern (SuperMix's shared-effect model): the sign of
+    /// every category scale t_rc (level 2, then level 3); the variances in theta are t_rc^2
+    pub shared_signs: Option<(Vec<f64>, Vec<f64>)>,
 }
 
 impl Default for Mat {
@@ -105,6 +108,9 @@ pub fn fit(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> {
             return crate::linear::fit_linear_ar(spec, data);
         }
         return crate::linear::fit_linear(spec, data);
+    }
+    if spec.model == "nominal" && spec.cov2pattype.as_deref() == Some("independent") && !spec.l2random.is_empty() {
+        return fit_nominal_shared(spec, data, threads);
     }
     if !spec.level3id.is_empty() && !spec.l3random.is_empty() {
         return fit3(spec, data, threads);
@@ -1165,6 +1171,25 @@ fn rand_var(fit: &Fit, theta: &[f64], i: usize) -> Vec<f64> {
     let nf = fit.nf;
     let nch = if fit.fam == Some(Fam::Nominal) { ch.nch } else { 1 };
     let mut s = vec![0.0; nch * nch];
+    if let Some((sg2, sg3)) = &fit.shared_signs {
+        // one effect per term, shared by the categories: Cov(c, c') = sum_r z_r^2 t_rc t_rc'
+        let mut add = |z: &[Vec<f64>], signs: &[f64], off: usize, qq: usize| {
+            let qz = z.len();
+            let t: Vec<f64> = (0..qq).map(|k| signs[k] * theta[off + k * (k + 1) / 2 + k].max(0.0).sqrt()).collect();
+            for c in 0..nch {
+                for c2 in 0..nch {
+                    for r in 0..qz {
+                        s[c + c2 * nch] += z[r][i] * z[r][i] * t[c * qz + r] * t[c2 * qz + r];
+                    }
+                }
+            }
+        };
+        add(&ds.z2, sg2, nf, fit.q);
+        if fit.levels == 3 {
+            add(&ds.z3, sg3, nf + fit.q * (fit.q + 1) / 2, fit.q3);
+        }
+        return s;
+    }
     let mut add = |z: &[Vec<f64>], q: usize, off: usize| {
         let qz = z.len();
         if q == 0 {
@@ -1265,29 +1290,39 @@ fn pa_beta(fit: &Fit, theta: &[f64], gh: &(Vec<f64>, Vec<f64>)) -> Option<Vec<f6
         }
         Fam::Nominal => {
             let nch = ch.nch;
-            let npt = match nch {
-                1 | 2 => 20,
-                3 => 10,
-                _ => 6,
-            };
-            let (gx, gw) = gauss_hermite(npt);
-            let (z, lw) = glmm::grid(&gx, &gw, nch);
-            let nn = lw.len();
+            let mut grids: Vec<Option<(Vec<f64>, Vec<f64>)>> = vec![None; nch + 1];
             let mut ys: Vec<Vec<f64>> = vec![Vec::with_capacity(n); nch];
             let mut rows = Vec::with_capacity(n);
             for i in 0..n {
-                let s = Mat::from_vec(nch, nch, rand_var(fit, theta, i));
-                let l = s.chol().unwrap_or_else(|| Mat::diag(&s.diag_vec().iter().map(|v| v.max(0.0).sqrt()).collect::<Vec<_>>()));
+                // integrate over the directions the random part actually varies in (its rank)
+                let sv = rand_var(fit, theta, i);
+                let (ev, vecs) = crate::la::sym_eigen(&sv, nch);
+                let emax = ev.iter().cloned().fold(0.0, f64::max);
+                let keep: Vec<usize> = (0..nch).filter(|k| ev[*k] > 1e-10 * emax.max(1e-300) && ev[*k] > 0.0).collect();
+                let r = keep.len();
+                if grids[r].is_none() {
+                    let npt = match r {
+                        0 => 1,
+                        1 => 20,
+                        2 => 15,
+                        3 => 8,
+                        _ => 5,
+                    };
+                    let (gx, gw) = gauss_hermite(npt);
+                    grids[r] = Some(glmm::grid(&gx, &gw, r));
+                }
+                let (z, lw) = grids[r].as_ref().unwrap();
+                let nn = lw.len();
                 let mut pc = vec![0.0; nch + 1];
                 let mut tot = 0.0;
                 for k in 0..nn {
                     let w = lw[k].exp();
                     tot += w;
-                    let zz = &z[k * nch..(k + 1) * nch];
+                    let zz = &z[k * r..(k + 1) * r];
                     let mut e = eta[i].clone();
                     for c in 0..nch {
-                        for d in 0..=c {
-                            e[c] += s2 * l[(c, d)] * zz[d];
+                        for (d, kk) in keep.iter().enumerate() {
+                            e[c] += s2 * vecs[c + kk * nch] * ev[*kk].sqrt() * zz[d];
                         }
                     }
                     let mx = e.iter().cloned().fold(0.0, f64::max);
@@ -1321,6 +1356,10 @@ pub fn pop_ave(fit: &Fit) -> Option<PopAve> {
     if fit.q == 0 && fit.q3 == 0 {
         return None;
     }
+    // SuperMix's rule for nominal outcomes gives quite different values (unknown); none shown
+    if fit.fam == Some(Fam::Nominal) {
+        return None;
+    }
     let gh = gauss_hermite(fit.nq.max(20));
     let b0 = pa_beta(fit, &fit.theta, &gh)?;
     let nt = fit.theta.len();
@@ -1344,4 +1383,236 @@ pub fn pop_ave(fit: &Fit) -> Option<PopAve> {
     }
     let v = jac.mul(&fit.vcov).mul(&jac.t());
     Some(PopAve { theta: b0, se: v.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect() })
+}
+
+// ------------------------------------------------------------------------------------------
+// nominal models with the independent pattern: SuperMix's shared-effect model (port of
+// nominal_shared.R). Each random term has one effect per unit, theta ~ N(0, 1), shared by the
+// categories and scaled by a coefficient t_rc per category (Hedeker's MIXNO formulation):
+//   eta_ijc = x_ij' beta_c + sum_r z_ijr t_rc theta_jr   (and t3_rc theta3_kr at level 3).
+// SuperMix prints t_rc^2 as the "variance" of term r in category c, with zero covariances, and its
+// deviance is the non-adaptive Gauss-Hermite value with NQuadPTS points even with Method=ADAP, so
+// that is what is computed here.
+
+pub fn fit_nominal_shared(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> {
+    let famc = Fam::Nominal;
+    let ds = design(spec, data)?;
+    let link = link_code(spec);
+    let three = !spec.level3id.is_empty() && !spec.l3random.is_empty();
+    let ind2 = spec.cov2pattype.as_deref() == Some("independent");
+    let ind3 = three && spec.cov3pattype.as_deref() == Some("independent");
+    if three && ind2 != ind3 {
+        return Err("a nominal model with the independent pattern at one level only isn't supported yet".into());
+    }
+    // channels without random effects; the random part is built from the scales below
+    let ch = channels(famc, &ds, &[], spec)?;
+    let c1 = ch.nch;
+    let nf = ch.nf;
+    let n = ch.y.len();
+    let (z2, z3) = (&ds.z2, &ds.z3);
+    let q2 = z2.len();
+    let q3 = if three { z3.len() } else { 0 };
+    let run2 = if three { runs2(ds.id3.as_ref().unwrap(), &ds.id2) } else { runs(&ds.id2) };
+    let ptr = run_ptr(&run2);
+    let jn = ptr.len() - 1;
+    let ends: Vec<usize> = (0..jn).map(|j| ptr[j + 1] as usize - 1).collect();
+    let (ptr3, kn, id3u) = if three {
+        let id3u: Vec<f64> = ends.iter().map(|e| ds.id3.as_ref().unwrap()[*e]).collect();
+        let p3 = run_ptr(&runs(&id3u));
+        let k = p3.len() - 1;
+        (p3, k, id3u)
+    } else {
+        (vec![0, 0], 0, vec![])
+    };
+    let w2 = unit_weights(&ds.w2v, &ends);
+    let w3 = vec![1.0; kn];
+    let (conv, maxit, nq, _method) = opt_conv(spec);
+    let (gx, gw) = gauss_hermite(nq);
+    let family = famc.family(link, 1.0);
+    let (np2, np3) = (q2 * c1, q3 * c1);
+    let ntot = nf + np2 + np3;
+    let jvof = |z: &[Vec<f64>], t: &[f64]| -> Vec<f64> {
+        let q = z.len();
+        let mut a = vec![0.0; n * c1 * q];
+        for i in 0..n {
+            for cc in 0..c1 {
+                for r in 0..q {
+                    a[(i * c1 + cc) * q + r] = z[r][i] * t[cc * q + r];
+                }
+            }
+        }
+        a
+    };
+    let eye = |q: usize| Mat::eye(q);
+    let rep_eye = |q: usize, m: usize| -> Vec<f64> { (0..m).flat_map(|_| eye(q).d).collect() };
+    let cl2 = rep_eye(q2, jn);
+    let cl3 = rep_eye(q3, kn);
+    let mu2 = vec![0.0; jn * q2];
+    let mu3 = vec![0.0; kn * q3];
+    let eval1 = |u: &[f64], need: u8| -> Option<(f64, Vec<f64>)> {
+        let jv2 = jvof(z2, &u[nf..nf + np2]);
+        let d = Data { fam: family.clone(), nch: c1, nf, q: q2, y: &ch.y, nt: &ds.nt, kind: &ch.kind, w1: &ds.w1, c0: &ch.c0, jf: &ch.jf, jv: &jv2, ptr: &ptr, w2: &w2 };
+        let mut th = u[..nf].to_vec();
+        th.extend(vech(&eye(q2)));
+        if !three {
+            let r = glmm::total(&d, &th, &gx, &gw, &mu2, &cl2, need, threads).ok()?;
+            return r.ll.is_finite().then_some((r.ll, r.grad));
+        }
+        let jv3 = jvof(z3, &u[nf + np2..]);
+        th.extend(vech(&eye(q3)));
+        let dd = Data3 { d, q3, jv3: &jv3, ptr3: &ptr3, w3: &w3 };
+        let r = glmm3::total3(&dd, &th, &gx, &gw, &mu2, &cl2, &mu3, &cl3, need, threads).ok()?;
+        r.ll.is_finite().then_some((r.ll, r.grad))
+    };
+    let ll_of = |u: &[f64]| eval1(u, 0).map(|r| r.0).unwrap_or(f64::NEG_INFINITY);
+    // analytic gradient for the fixed part, central differences for the scales
+    let grad = |u: &[f64]| -> Option<Vec<f64>> {
+        let (_, g) = eval1(u, 1)?;
+        let mut gr = vec![0.0; ntot];
+        gr[..nf].copy_from_slice(&g[..nf]);
+        for k in nf..ntot {
+            let h = 1e-5 * u[k].abs().max(1.0);
+            let mut up = u.to_vec();
+            let mut um = u.to_vec();
+            up[k] += h;
+            um[k] -= h;
+            gr[k] = (ll_of(&up) - ll_of(&um)) / (2.0 * h);
+        }
+        Some(gr)
+    };
+    // starting values: the model without random effects, then scales of 0.5
+    let empty: Vec<f64> = Vec::new();
+    let th0 = start_fixed(famc, link, &ch, &ds);
+    let f0 = |t: &[f64], need: u8| -> Option<(f64, Vec<f64>, Vec<f64>)> {
+        let d = data2(&family, &ch, &ds, &ptr, &w2, 0, &ch.c0, &empty);
+        glmm::total(&d, t, &gx, &gw, &empty, &empty, need, threads).ok().map(|r| (r.ll, r.grad, r.hess))
+    };
+    let (t0, ll0, h0, it0) = newton(&f0, &th0, conv, maxit)?;
+    let v0 = h0.scale(-1.0).safe_inv();
+    let pearson = pearson_chi(famc, link, 1.0, &ch, &ds, &t0);
+    let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson };
+    let mut u = t0.clone();
+    u.extend(vec![0.5; np2 + np3]);
+    let mut iters = 0usize;
+    {
+        let mut obj = |x: &[f64]| -> (f64, Vec<f64>) {
+            iters += 1;
+            match grad(x) {
+                Some(g) => (-ll_of(x), g.iter().map(|v| -v).collect()),
+                None => (f64::INFINITY, vec![0.0; x.len()]),
+            }
+        };
+        u = bfgs(&mut obj, &u, 500, 1000, 1e-12);
+    }
+    // SuperMix reports t > 0: flip a term's scales when its first category's is negative
+    for (off, q) in [(nf, q2), (nf + np2, q3)] {
+        for r in 0..q {
+            if u[off + r] < 0.0 {
+                for cc in 0..c1 {
+                    u[off + cc * q + r] = -u[off + cc * q + r];
+                }
+            }
+        }
+    }
+    // Hessian by central differences of the gradient
+    let g0 = grad(&u).ok_or("the likelihood can't be computed at the estimates")?;
+    let mut h = Mat::zeros(ntot, ntot);
+    for k in 0..ntot {
+        let e = 1e-4 * u[k].abs().max(1.0);
+        let mut up = u.clone();
+        let mut um = u.clone();
+        up[k] += e;
+        um[k] -= e;
+        let (gp, gm) = (grad(&up).unwrap_or(g0.clone()), grad(&um).unwrap_or(g0.clone()));
+        for r in 0..ntot {
+            h[(r, k)] = (gp[r] - gm[r]) / (2.0 * e);
+        }
+    }
+    let hs = h.add(&h.t()).scale(0.5);
+    let vu = hs.scale(-1.0).safe_inv();
+    // the "variances" t^2 with delta-method SEs, laid out as diagonal covariance matrices
+    let mut dvec = vec![1.0; ntot];
+    for k in nf..ntot {
+        dvec[k] = 2.0 * u[k];
+    }
+    let dm = Mat::diag(&dvec);
+    let vt = dm.mul(&vu).mul(&dm);
+    let (qq2, qq3) = (np2, np3);
+    let (pp2, pp3) = (qq2 * (qq2 + 1) / 2, qq3 * (qq3 + 1) / 2);
+    let mut map: Vec<usize> = (0..nf).collect(); // position in theta of every u
+    for k in 0..qq2 {
+        map.push(nf + k * (k + 1) / 2 + k);
+    }
+    for k in 0..qq3 {
+        map.push(nf + pp2 + k * (k + 1) / 2 + k);
+    }
+    let nt = nf + pp2 + pp3;
+    let mut theta = vec![0.0; nt];
+    let mut v = Mat::zeros(nt, nt);
+    for a in 0..ntot {
+        theta[map[a]] = if a < nf { u[a] } else { u[a] * u[a] };
+        for b in 0..ntot {
+            v[(map[a], map[b])] = vt[(a, b)];
+        }
+    }
+    let se = v.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect();
+    let sign = |a: &[f64]| a.iter().map(|x| if *x < 0.0 { -1.0 } else { 1.0 }).collect::<Vec<f64>>();
+    let names = |z: &[String]| -> Vec<String> {
+        let mut o = Vec::new();
+        for cc in 1..=c1 {
+            for r in z {
+                o.push(format!("{r}{cc}"));
+            }
+        }
+        o
+    };
+    let r2 = names(&ds.z2names);
+    let r3 = if three { names(&ds.z3names) } else { vec![] };
+    let mut vn: Vec<String> = Vec::new();
+    for (k, (r, c)) in vech_rc(qq2).into_iter().enumerate() {
+        let _ = k;
+        vn.push(format!("{}/{}{}", r2[r], r2[c], if three { " (2)" } else { "" }));
+    }
+    for (r, c) in vech_rc(qq3) {
+        vn.push(format!("{}/{} (3)", r3[r], r3[c]));
+    }
+    let ll = ll_of(&u);
+    let mut fit = Fit {
+        spec: spec.clone(),
+        kind: "categorical".into(),
+        fam: Some(famc),
+        link,
+        levels: if three { 3 } else { 2 },
+        theta,
+        se,
+        vcov: v,
+        vcov_free: vt,
+        ll,
+        nfree: ntot,
+        iter: iters,
+        fnames: ch.fnames.clone(),
+        vnames: vn,
+        rnames: r2,
+        r3names: r3,
+        nf,
+        q: qq2,
+        q3: qq3,
+        j: jn,
+        k: kn,
+        fixed0: Some(fixed0),
+        unit_ids: ends.iter().map(|e| ds.id2[*e]).collect(),
+        unit3_ids: if three { (0..kn).map(|k| id3u[ptr3[k + 1] as usize - 1]).collect() } else { vec![] },
+        n_per2: (0..jn).map(|j| (ptr[j + 1] - ptr[j]) as usize).collect(),
+        n_per3: (0..kn).map(|k| (ptr3[k + 1] - ptr3[k]) as usize).collect(),
+        nq,
+        method: "NADAP".into(),
+        alpha: 1.0,
+        shared_signs: Some((sign(&u[nf..nf + np2]), sign(&u[nf + np2..]))),
+        warnings: vec!["Nominal model with the independent pattern: SuperMix's shared-effect model (one effect per term, scaled per category); the variances shown are the squared scales, evaluated by non-adaptive quadrature as SuperMix does.".into()],
+        ..Default::default()
+    };
+    fit.design = ds;
+    fit.channels = Some(ch);
+    fit.pa = pop_ave(&fit);
+    Ok(fit)
 }
