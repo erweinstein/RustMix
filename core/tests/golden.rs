@@ -247,6 +247,24 @@ fn pearson_chi_square_without_random_effects() {
 }
 
 #[test]
+fn censored_ordinal_fit_statistics() {
+    // With a censor variable SuperMix computes its likelihood-ratio and Pearson chi-squares as for an
+    // uncensored model with C - 1 thresholds and reads the coefficients one place early (the first
+    // from the last threshold; threshold interactions left out). Reproduced under compatibility;
+    // SuperMix stops its fit without random effects a little earlier, hence the tolerance.
+    let (mut sp, d) = load_mum("examples/primer/Survival/suspend1.mum");
+    sp.compat = true;
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let f0 = f.fixed0.as_ref().unwrap();
+    assert!((f0.lr - 5096.2031).abs() < 0.05, "suspend1 LR {} vs SuperMix 5096.2031", f0.lr);
+    assert!((f0.pearson - 7574.4968).abs() < 0.1, "suspend1 Pearson {} vs SuperMix 7574.4968", f0.pearson);
+    sp.compat = false;
+    let f = fit::fit(&sp, &d, 1).unwrap();
+    let f0 = f.fixed0.as_ref().unwrap();
+    assert!((f0.lr + 2.0 * f0.ll).abs() < 1e-9, "without compatibility the LR statistic is -2 ln L");
+}
+
+#[test]
 fn linear_transforms() {
     // the Manual's smkbcd2: the gender effect at waves C and D (SexM + SexTC, SexM + SexTD), read
     // from the setup file's Linear Transforms grid
