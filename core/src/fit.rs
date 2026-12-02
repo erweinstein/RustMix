@@ -450,8 +450,11 @@ pub fn fit2(spec: &Spec, data: &Dataset, threads: usize) -> Result<Fit, String> 
         glmm::total(&d, t, &gx, &gw, &empty, &empty, need, threads).ok().map(|r| (r.ll, r.grad, r.hess))
     };
     let (t0, ll0, v0, it0) = newton_fixpat(&f0, &th0, &fix_codes(spec, nf)?, conv, maxit)?;
-    let pearson = pearson_chi(famc, link, alpha, &ch, &ds, &t0, spec.compat);
-    let (lr, ll_print) = count_gof(famc, link, alpha, &ch, &ds, &t0).map(|(d, l)| (d, l.unwrap_or(ll0))).unwrap_or((-2.0 * ll0, ll0));
+    let mut pearson = pearson_chi(famc, link, alpha, &ch, &ds, &t0, spec.compat);
+    let (mut lr, ll_print) = count_gof(famc, link, alpha, &ch, &ds, &t0).map(|(d, l)| (d, l.unwrap_or(ll0))).unwrap_or((-2.0 * ll0, ll0));
+    if let Some((l, p)) = sm_censored_gof(famc, link, &ch, &ds, &t0, spec.compat) {
+        (lr, pearson) = (l, p);
+    }
     let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson, lr, ll_print };
     // 2. starting values for the variance components
     let mut start = t0.clone();
@@ -1170,6 +1173,42 @@ fn lin_pred(fam: Fam, ch: &Channels, ds: &Design, th: &[f64]) -> Vec<Vec<f64>> {
     out
 }
 
+/// SuperMix 2.1's fit statistics for ordinal models with a censor variable (found Dec 2, 2026, and
+/// reproduced exactly on suspend1 and on constructed data). They are computed as for an uncensored
+/// model: C categories and C - 1 thresholds, a censored record counted in its category, and
+///   likelihood-ratio chi-square = -2 sum w ln q_y,  Pearson = sum w sum_{k<C} (I_k - q_k)^2 / (q_k (1 - q_k)),
+/// where q_k = F(g_k + eta) - F(g_{k-1} + eta) and q_C = 1 - F(g_{C-1} + eta). But the model has C
+/// thresholds, and the parameters are read with C - 1: the first coefficient is taken from the last
+/// threshold, each later coefficient from the one before it, and the last coefficient is unused;
+/// threshold interactions are left out (smkccd1). Only under compatibility; otherwise None.
+fn sm_censored_gof(fam: Fam, link: i32, ch: &Channels, ds: &Design, th: &[f64], compat: bool) -> Option<(f64, f64)> {
+    if !compat || fam != Fam::Ordinal || ds.cens.is_none() || ch.nthr < 2 {
+        return None;
+    }
+    let (nthr, p) = (ch.nthr, ds.x.len());
+    let t = nthr - 1; // the thresholds SuperMix's code expects
+    let c = ch.cats.len();
+    let (mut lr, mut pe) = (0.0, 0.0);
+    for i in 0..ds.n() {
+        let w = ds.w1[i];
+        let lin: f64 = (0..p).map(|f| ds.x[f][i] * th[t + f]).sum();
+        let cum: Vec<f64> = (1..=t).map(|cc| link_cdf(link, th[cc - 1] + ch.sgn * (lin + ds.off[i]))).collect();
+        let q = |kk: usize| -> f64 {
+            let hi = if kk <= t { cum[kk - 1] } else { 1.0 };
+            let lo = if kk >= 2 { cum[kk - 2] } else { 0.0 };
+            (hi - lo).clamp(1e-300, 1.0)
+        };
+        let yc = ch.y[i] as usize;
+        lr += -2.0 * w * q(yc).ln();
+        for kk in 1..c {
+            let pk = q(kk).min(1.0 - 1e-16);
+            let ind = if kk == yc { 1.0 } else { 0.0 };
+            pe += w * (ind - pk).powi(2) / (pk * (1.0 - pk));
+        }
+    }
+    Some((lr, pe))
+}
+
 /// count and binomial models without random effects: SuperMix's likelihood-ratio chi-square (the deviance,
 /// 2 sum w [y ln(y/mu) - (y - mu)] for Poisson outcomes, 2 sum w [y ln(y/mu) - (y + 1/a) ln((1 + a y)/(1 + a mu))]
 /// for the negative binomial) and, for Poisson outcomes, its log-likelihood sum w (y ln mu - mu),
@@ -1238,8 +1277,9 @@ fn pearson_chi(fam: Fam, link: i32, alpha: f64, ch: &Channels, ds: &Design, th: 
                 let c = ch.cats.len();
                 let yc = ch.y[i] as usize;
                 // SuperMix: a binary Pearson term (I_k - p_k)^2 / (p_k (1 - p_k)) for each category but
-                // the last. (With a censor variable SuperMix's value isn't reproduced yet: this treats a
-                // censored record as an event in its category, which comes closest.)
+                // the last. With a censor variable a censored record counts as an event in its category,
+                // with the probabilities from all the thresholds (SuperMix's own reading, which also
+                // shifts the coefficients, is sm_censored_gof, under compatibility).
                 let mut prev = 0.0;
                 let mut t = 0.0;
                 for k in 1..c {
@@ -1809,8 +1849,12 @@ pub fn fit_nominal_shared(spec: &Spec, data: &Dataset, threads: usize) -> Result
         glmm::total(&d, t, &gx, &gw, &empty, &empty, need, threads).ok().map(|r| (r.ll, r.grad, r.hess))
     };
     let (t0, ll0, v0, it0) = newton_fixpat(&f0, &th0, &fix_codes(spec, nf)?, conv, maxit)?;
-    let pearson = pearson_chi(famc, link, 1.0, &ch, &ds, &t0, spec.compat);
-    let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson, lr: -2.0 * ll0, ll_print: ll0 };
+    let mut pearson = pearson_chi(famc, link, 1.0, &ch, &ds, &t0, spec.compat);
+    let mut lr = -2.0 * ll0;
+    if let Some((l, p)) = sm_censored_gof(famc, link, &ch, &ds, &t0, spec.compat) {
+        (lr, pearson) = (l, p);
+    }
+    let fixed0 = Fixed0 { se: v0.diag_vec().iter().map(|x| x.max(0.0).sqrt()).collect(), theta: t0.clone(), ll: ll0, iter: it0, pearson, lr, ll_print: ll0 };
     let mut u = t0.clone();
     u.extend(vec![0.5; np2 + np3]);
     let mut iters = 0usize;
