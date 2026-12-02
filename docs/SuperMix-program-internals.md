@@ -2,7 +2,7 @@
 
 Working notes for RustMix, an open-source re-implementation of SuperMix (Hedeker, Gibbons, du Toit & Patterson; Scientific Software International). Each claim below was checked by running SuperMix's own computing engines on the example files, or by recomputing a printed number independently. Where we haven't pinned something down yet, the note says so.
 
-Last updated: December 1, 2026.
+Last updated: December 2, 2026.
 
 ## 1. Sources
 
