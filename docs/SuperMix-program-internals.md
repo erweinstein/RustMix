@@ -1,6 +1,6 @@
 # SuperMix internals: what the program does, and how we check it
 
-Working notes for RustMix, an open-source re-implementation of SuperMix (Hedeker, Gibbons, du Toit & Patterson; Scientific Software International). Each claim below was checked by running SuperMix's own computing engines on the example files, or by recomputing a printed number independently. Where we haven't pinned something down yet, the note says so.
+Working notes for RustMix, an open-source re-implementation of SuperMix (Scientific Software International, released 2008), which combines Hedeker and Gibbons's mixed-effects programs MIXREG, MIXOR, MIXNO and MIXPREG in one application (SSI's SuperMix page, https://ssicentral.com/?p=13, checked Dec 2, 2026). Each claim below was checked by running SuperMix's own computing engines on the example files, or by recomputing a printed number independently. Where we haven't pinned something down yet, the note says so.
 
 Last updated: December 2, 2026.
 
